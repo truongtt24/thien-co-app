@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070512" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Thiên Cơ Nhân Tướng AI - Luận Duyên Số & Vận Mệnh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #070512;
+      --bg-surface: rgba(20, 16, 40, 0.85);
+      --bg-surface-strong: #15102b;
+      --gold: #e6c15c;
+      --gold-light: #fff0bd;
+      --gold-dim: rgba(230, 193, 92, 0.24);
+      --violet: #7c4dff;
+      --violet-soft: rgba(124, 77, 255, 0.2);
+      --pink-mystic: #f472b6;
+      --text-main: #f7f3e8;
+      --text-muted: #a69ec0;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(124, 77, 255, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(230, 193, 92, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.1) 0%, transparent 50%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .font-mystic { font-family: 'Cormorant Garamond', serif; letter-spacing: 0.4px; }
+
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(7, 5, 18, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gold-dim);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .header-inner { max-width: 540px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .yinyang-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: radial-gradient(circle, rgba(230, 193, 92, 0.2), transparent);
+      color: var(--gold-light); font-size: 19px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 0 15px rgba(230, 193, 92, 0.3);
+      animation: spinSlow 28s linear infinite;
+    }
+    .yinyang-btn.poke { animation: wobbleFast 0.45s ease; }
+
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes wobbleFast {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.25) rotate(-25deg); }
+      50% { transform: scale(0.92) rotate(25deg); }
+      75% { transform: scale(1.15) rotate(-12deg); }
+    }
+
+    .brand-text h1 {
+      font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 700; line-height: 1.1;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-text span { font-size: 11px; color: var(--text-muted); display: block; }
+
+    .header-tools { display: flex; align-items: center; gap: 6px; }
+    .pill-tool {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--gold-dim);
+      color: var(--gold-light); height: 34px; padding: 0 9px; border-radius: 11px;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .pill-tool.vip-active {
+      background: linear-gradient(135deg, #e6c15c, #cfa336);
+      color: #161002; border-color: #fff0bd; font-weight: 700;
+    }
+
+    main { flex: 1; width: 100%; max-width: 540px; margin: 0 auto; padding: 14px 16px 28px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: slideUp 0.32s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .mascot-dock {
+      position: fixed; right: 14px; bottom: calc(152px + env(safe-area-inset-bottom));
+      z-index: 55; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none;
+    }
+    .mascot-bubble {
+      background: linear-gradient(135deg, #241b4b, #161030); border: 1px solid var(--gold);
+      color: var(--gold-light); padding: 8px 12px; border-radius: 16px 16px 4px 16px;
+      font-size: 12px; line-height: 1.4; max-width: 220px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65); margin-bottom: 7px;
+      opacity: 0; transform: translateY(8px) scale(0.92);
+      transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: auto;
+    }
+    .mascot-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+    .mascot-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, #e6c15c, #8c52ff); padding: 2px;
+      box-shadow: 0 6px 20px rgba(124, 77, 255, 0.45); cursor: pointer; pointer-events: auto;
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+    .mascot-avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: #120d26;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    @keyframes floatBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+
+    .camera-box {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 420px;
+      background: #05030c; border-radius: var(--radius-lg); overflow: hidden;
+      border: 1.5px solid var(--gold-dim); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7); cursor: pointer;
+    }
+    video, .preview-photo { width: 100%; height: 100%; object-fit: cover; display: block; background: #05030c; }
+    video.mirrored { transform: scaleX(-1); }
+    .preview-photo { display: none; }
+    video::-webkit-media-controls, video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+
+    .ar-overlay { position: absolute; inset: 0; pointer-events: none; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .corner { position: absolute; width: 26px; height: 26px; border-color: var(--gold); border-style: solid; }
+    .c-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-top-left-radius: 10px; }
+    .c-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-top-right-radius: 10px; }
+    .c-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-bottom-left-radius: 10px; }
+    .c-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 10px; }
+
+    .face-oval {
+      position: absolute; top: 49%; left: 50%; transform: translate(-50%, -50%);
+      width: 62%; height: 68%; border: 1.5px dashed rgba(230, 193, 92, 0.55);
+      border-radius: 48% 48% 44% 44%;
+    }
+    .dual-oval-wrap {
+      position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%);
+      width: 88%; height: 58%; display: flex; gap: 12px;
+    }
+    .dual-oval {
+      flex: 1; border: 1.5px dashed rgba(244, 114, 182, 0.75); border-radius: 48% 48% 44% 44%;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px;
+      font-size: 11px; color: var(--gold-light);
+    }
+    .dinh-tag {
+      position: absolute; left: 8%; right: 8%; border-top: 1px dotted rgba(230, 193, 92, 0.45);
+      font-size: 9.5px; color: var(--gold-light); letter-spacing: 0.8px; padding-top: 2px; text-transform: uppercase;
+    }
+    .dinh-top { top: 32%; }
+    .dinh-mid { top: 66%; }
+
+    .laser-line {
+      position: absolute; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold), transparent);
+      box-shadow: 0 0 18px var(--gold), 0 0 30px var(--violet); display: none;
+    }
+    .scanning .laser-line { display: block; animation: laserSweep 1.6s ease-in-out infinite alternate; }
+    @keyframes laserSweep { from { top: 8%; } to { top: 92%; } }
+
+    .cam-status {
+      margin-top: auto; align-self: center; background: rgba(7, 5, 18, 0.84);
+      backdrop-filter: blur(8px); border: 1px solid var(--gold-dim);
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; color: var(--gold-light); text-align: center;
+    }
+
+    .cam-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+    .btn-ghost {
+      background: var(--bg-surface); border: 1px solid var(--gold-dim); color: var(--text-main);
+      padding: 12px 12px; border-radius: 14px; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+    }
+    .btn-ghost:active { transform: scale(0.95); }
+
+    .btn-gold {
+      flex: 1; background: linear-gradient(135deg, #e6c15c, #fff0bd, #cfa336); color: #161002;
+      border: none; padding: 14px 14px; border-radius: 15px; font-family: inherit; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 24px rgba(230, 193, 92, 0.35);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-gold:active { transform: scale(0.96); }
+    .btn-gold:disabled { opacity: 0.6; }
+
+    .card {
+      background: var(--bg-surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-dim); border-radius: var(--radius-md);
+      padding: 15px 16px; margin-bottom: 12px;
+    }
+    .hero-laso {
+      background: linear-gradient(145deg, #1d153e, #100b24); border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg); padding: 18px 16px; text-align: center;
+      margin-top: 18px; margin-bottom: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .badge-pill {
+      display: inline-block; background: rgba(230, 193, 92, 0.16); border: 1px solid var(--gold-dim);
+      color: var(--gold-light); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .hero-laso h2 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: var(--gold); line-height: 1.25; }
+    .meta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .meta-tag { background: rgba(255, 255, 255, 0.06); padding: 5px 11px; border-radius: 10px; font-size: 12px; }
+    .card h3 { font-size: 14px; font-weight: 700; color: var(--gold); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .card p { font-size: 13.5px; line-height: 1.62; color: #ede7d8; }
+
+    .secret-card {
+      position: relative; border: 1px dashed var(--pink-mystic);
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.12), rgba(124, 77, 255, 0.14)); overflow: hidden;
+    }
+    .secret-blur { filter: blur(7px); user-select: none; transition: filter 0.4s ease; }
+    .secret-card.unlocked .secret-blur { filter: none; user-select: auto; }
+    .unlock-overlay {
+      position: absolute; inset: 0; background: rgba(11, 8, 26, 0.82); backdrop-filter: blur(5px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px; text-align: center; gap: 8px;
+    }
+    .secret-card.unlocked .unlock-overlay { display: none; }
+    .btn-unlock {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; border: none;
+      padding: 9px 16px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+    }
+
+    .charm-box {
+      background: linear-gradient(135deg, rgba(230, 193, 92, 0.14), rgba(20, 16, 40, 0.9));
+      border: 1px solid var(--gold); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .charm-cta {
+      background: linear-gradient(135deg, #e6c15c, #f7df94); color: #161002; border: none;
+      padding: 9px 14px; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+
+    .action-grid-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .btn-violet {
+      background: linear-gradient(135deg, #7c4dff, #512da8); color: #fff; border: none;
+      padding: 12px; border-radius: 14px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .trial-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(230, 193, 92, 0.12); border: 1px solid var(--gold-dim);
+      padding: 8px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 12px;
+    }
+    .segment-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: rgba(255, 255, 255, 0.05); padding: 4px; border-radius: 14px;
+      border: 1px solid var(--gold-dim); margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 10px 8px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(230, 193, 92, 0.25), rgba(124, 77, 255, 0.25));
+      color: var(--gold-light); border: 1px solid var(--gold-dim);
+    }
+
+    .couple-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .photo-slot {
+      aspect-ratio: 3 / 4; background: var(--bg-surface); border: 1.5px dashed var(--gold-dim);
+      border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 12px; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .slot-label {
+      position: relative; z-index: 2; background: rgba(7, 5, 18, 0.8);
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; color: var(--gold-light);
+    }
+
+    .fortune-stage { text-align: center; padding: 18px 14px; }
+    .bamboo-tube {
+      width: 110px; height: 150px; margin: 12px auto 18px;
+      background: linear-gradient(90deg, #5c3a18, #9c6b30, #5c3a18);
+      border: 2px solid var(--gold); border-radius: 14px 14px 24px 24px;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6); cursor: pointer;
+    }
+    .bamboo-tube::before {
+      content: "签"; font-family: 'Cormorant Garamond', serif; font-size: 44px; color: var(--gold-light);
+      border: 1.5px solid var(--gold); width: 62px; height: 62px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; background: rgba(7, 5, 18, 0.45);
+    }
+    .bamboo-sticks { position: absolute; top: -22px; display: flex; gap: 6px; }
+    .stick { width: 8px; height: 28px; background: #f3d27a; border-radius: 4px 4px 0 0; border: 1px solid #8a6218; }
+    .bamboo-tube.shaking { animation: tubeShake 0.45s ease-in-out infinite; }
+    @keyframes tubeShake {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-14deg) translateY(-6px); }
+      50% { transform: rotate(14deg) translateY(2px); }
+      75% { transform: rotate(-10deg) translateY(-4px); }
+    }
+
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100dvh - 165px); min-height: 420px; }
+    .chip-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 9px; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; background: var(--bg-surface); border: 1px solid var(--gold-dim);
+      color: var(--text-muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
+    }
+    .chip.active { background: rgba(230, 193, 92, 0.22); color: var(--gold-light); border-color: var(--gold); }
+    .chat-feed {
+      flex: 1; overflow-y: auto; background: rgba(11, 8, 26, 0.78);
+      border: 1px solid var(--gold-dim); border-radius: 18px; padding: 14px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .bubble { max-width: 86%; padding: 11px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.55; }
+    .bubble.bot { align-self: flex-start; background: #1a1436; border: 1px solid var(--gold-dim); border-bottom-left-radius: 4px; }
+    .bubble.bot .tag { font-size: 11px; font-weight: 700; color: var(--gold); display: block; margin-bottom: 4px; }
+    .bubble.me { align-self: flex-end; background: linear-gradient(135deg, #6d3df2, #4b22c4); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .input-field {
+      width: 100%; background: var(--bg-surface-strong); border: 1px solid var(--gold-dim);
+      color: var(--text-main); padding: 11px 13px; border-radius: 13px; font-family: inherit; font-size: 13.5px; outline: none;
+    }
+
+    .profile-header {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(145deg, #1c143d, #110c26); border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px;
+    }
+    .profile-avatar-wrap {
+      position: relative; width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--gold);
+      overflow: hidden; flex-shrink: 0; background: #0b081a; display: flex; align-items: center; justify-content: center; font-size: 32px; cursor: pointer;
+    }
+    .profile-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .saved-item {
+      display: flex; gap: 12px; align-items: center; background: var(--bg-surface);
+      border: 1px solid var(--gold-dim); border-radius: 16px; padding: 11px; margin-bottom: 10px;
+    }
+    .saved-thumb { width: 62px; height: 76px; border-radius: 11px; object-fit: cover; border: 1px solid var(--gold-dim); flex-shrink: 0; }
+    .saved-info { flex: 1; min-width: 0; }
+    .saved-info h4 { font-family: 'Cormorant Garamond', serif; font-size: 17px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved-info p { font-size: 12px; color: var(--text-muted); margin: 2px 0 6px; }
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--gold-dim);
+      color: var(--gold-light); padding: 4px 9px; border-radius: 8px; font-size: 11px; cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(9, 7, 22, 0.96); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--gold-dim); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+    .nav-item {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 5px 2px; border-radius: 12px; font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-item .nav-ico { font-size: 19px; }
+    .nav-item.active { color: var(--gold-light); background: rgba(230, 193, 92, 0.14); }
+
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: #1f1742; border: 1px solid var(--gold); color: var(--gold-light);
+      padding: 9px 16px; border-radius: 20px; font-size: 12.5px; font-weight: 600;
+      z-index: 140; opacity: 0; pointer-events: none; transition: 0.28s;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6); max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4, 3, 12, 0.88); backdrop-filter: blur(8px);
+      z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #16112e; border: 1.5px solid var(--gold); border-radius: 22px;
+      width: 100%; max-width: 410px; padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      max-height: 90dvh; overflow-y: auto;
+    }
+
+    .momo-card {
+      background: #fdf2f8; color: #1f1224; border-radius: 18px;
+      padding: 16px; text-align: center; margin: 12px 0; border: 2px solid #f472b6;
+    }
+    .momo-qr-frame {
+      width: 196px; height: 196px; margin: 0 auto 10px; padding: 10px;
+      background: #fff; border-radius: 16px; border: 2.5px solid #ec4899;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .momo-qr-frame img, .momo-qr-frame canvas { width: 100%; height: 100%; object-fit: contain; }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toastBox">Thông báo</div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <button class="yinyang-btn" id="yinyangPokeBtn" title="Chạm thử xem!">☯</button>
+        <div class="brand-text">
+          <h1 data-i18n="appName">THIÊN CƠ NHÂN TƯỚNG</h1>
+          <span data-i18n="appSub">Soi Ngũ Quan • Luận Duyên & Vận Mệnh</span>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <button class="pill-tool" id="vipHeaderBtn">👑 VIP</button>
+        <button class="pill-tool" id="langToggleBtn">🇻🇳 VI</button>
+        <button class="pill-tool" id="soundBtn">🔔</button>
+        <button class="pill-tool" id="apiModalBtn">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mascot-dock">
+    <div class="mascot-bubble" id="mascotBubble">Hì, bấm vào bần đạo để xin vía đào hoa nha! ✨</div>
+    <div class="mascot-avatar" id="mascotBtn">
+      <div class="mascot-avatar-inner" id="mascotFace">🦊</div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. SOI TƯỚNG ĐƠN -->
+    <section id="view-scan" class="view-section active">
+      <div class="camera-box" id="cameraBox">
+        <video id="video" class="mirrored" autoplay playsinline webkit-playsinline muted disablepictureinpicture></video>
+        <img id="previewImg" class="preview-photo" alt="Portrait" />
+
+        <div class="ar-overlay">
+          <div class="corner c-tl"></div>
+          <div class="corner c-tr"></div>
+          <div class="corner c-bl"></div>
+          <div class="corner c-br"></div>
+
+          <div class="face-oval">
+            <div class="dinh-tag dinh-top" data-i18n="upperFace">Thượng Đình • Tiền Vận</div>
+            <div class="dinh-tag dinh-mid" data-i18n="midFace">Trung Đình • Trung Vận</div>
+          </div>
+
+          <div class="laser-line"></div>
+          <div class="cam-status" id="camStatus" data-i18n="camReady">Đưa khuôn mặt vào khung Tam Đình để luận giải</div>
+        </div>
+      </div>
+
+      <div class="cam-actions">
+        <button class="btn-ghost" id="flipCamBtn">🔄</button>
+        <button class="btn-ghost" id="resumeCamBtn" style="display:none;">📸 Cam</button>
+        <button class="btn-gold" id="scanBtn">✨ <span data-i18n="btnScan">Khai Mở Thiên Cơ</span></button>
+        <label class="btn-ghost" for="uploadSingle" style="cursor:pointer;">
+          🖼️ <span data-i18n="btnUpload">Ảnh</span>
+          <input type="file" id="uploadSingle" accept="image/*" hidden />
+        </label>
+      </div>
+
+      <div id="singleResultArea" style="display:none;">
+        <div class="hero-laso">
+          <span class="badge-pill" id="resBadge">LÁ SỐ NHÂN TƯỚNG AI</span>
+          <h2 id="resTitle">Cốt Cách Thanh Tú • Mệnh Đào Hoa Ẩn</h2>
+          <div class="meta-row">
+            <span class="meta-tag" id="resGenderAge">👤 Nữ • 22 tuổi</span>
+            <span class="meta-tag" id="resElement">🌟 Thủy Mộc Tương Sinh</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>👁️ <span data-i18n="secFeatures">Luận Giải Ngũ Quan & Thần Thái</span></h3>
+          <p id="resFeatures"></p>
+        </div>
+
+        <div class="card">
+          <h3>⛰️ <span data-i18n="secLife">Đường Đời, Công Danh & Trắc Trở</span></h3>
+          <p id="resLife"></p>
+        </div>
+
+        <div class="card">
+          <h3>💞 <span data-i18n="secLove">Cung Phu Thê & Duyên Số</span></h3>
+          <p id="resLove"></p>
+        </div>
+
+        <div class="card">
+          <h3>🧭 <span data-i18n="secPartner">Chân Dung Người Phù Hợp Nhất</span></h3>
+          <p id="resPartner"></p>
+        </div>
+
+        <div class="card">
+          <h3>⏳ <span data-i18n="secWhenWhere">Thời Điểm & Nơi Gặp Gỡ Định Mệnh</span></h3>
+          <p id="resWhenWhere"></p>
+        </div>
+
+        <!-- CHIA SẺ QUA ZALO/MESSENGER TỐI THIỂU 5 GIÂY MỚI MỞ -->
+        <div class="card secret-card" id="secretBox">
+          <h3>🔐 <span data-i18n="secSecret">Thiên Cơ Tuyệt Mật (Tên Định Mệnh & Biến Cố 30 Ngày)</span></h3>
+          <p class="secret-blur" id="resSecret"></p>
+          <div class="unlock-overlay">
+            <span style="font-size:12px;color:var(--gold-light);" data-i18n="unlockHint">Gửi link ứng dụng qua Zalo/Messenger cho 1 người bạn để mở khóa</span>
+            <button class="btn-unlock" id="unlockSecretBtn" data-i18n="btnUnlock">📤 Gửi Cho Bạn Bè Để Mở Khóa</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🧧 <span data-i18n="secAdvice">Lời Phán Cải Vận</span></h3>
+          <p id="resAdvice"></p>
+        </div>
+
+        <div class="card charm-box">
+          <div>
+            <h3 style="margin-bottom:3px;">📿 <span id="charmTitle">Vòng Trầm Hương Phối Đá Thạch Anh Hồng</span></h3>
+            <p style="font-size:12px;color:var(--text-muted);" id="charmDesc">Tụ vượng khí, xua tan vận xui và khai thông cung Phu Thê.</p>
+          </div>
+          <button type="button" id="charmLinkBtn" class="charm-cta" data-i18n="btnCharm">Xin Vía →</button>
+        </div>
+
+        <div class="action-grid-3">
+          <button class="btn-violet" id="btnAskMaster">💬 <span data-i18n="btnConsultLaso">Hỏi Thầy Lá Số Này</span></button>
+          <button class="btn-ghost" id="btnSaveProfile">💾 <span data-i18n="btnSaveArchive">Lưu Vào Hồ Sơ</span></button>
+          <button class="btn-gold" id="btnExportStory" style="grid-column: span 2;">📲 <span data-i18n="btnExport916">Xuất Ảnh Story 9:16 + Mã QR</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SOI ĐÔI & HỘI BẠN (DÙNG THỬ 3 LƯỢT -> VIP 10K) -->
+    <section id="view-social" class="view-section">
+      <div class="trial-bar">
+        <span id="socialTrialLabel">🎁 Miễn phí: 3/3 lượt dùng thử</span>
+        <button class="mini-btn" style="background:var(--gold);color:#161002;font-weight:700;" onclick="openVipModal()">👑 Mở VIP 10k</button>
+      </div>
+
+      <div class="segment-bar">
+        <button class="seg-btn active" data-sub="couple" data-i18n="subCouple">💑 Tướng Phu Thê (Đôi)</button>
+        <button class="seg-btn" data-sub="group" data-i18n="subGroup">👯 Hội Bạn Thân (Nhóm)</button>
+      </div>
+
+      <div id="sub-couple">
+        <div class="segment-bar" style="margin-bottom:10px;background:rgba(244,114,182,0.08);">
+          <button class="seg-btn active" id="modeCoupleCamBtn">📸 Chụp Chung 2 Người</button>
+          <button class="seg-btn" id="modeCoupleUploadBtn">🖼️ Tải 2 Ảnh Rời</button>
+        </div>
+
+        <div id="coupleCamPanel">
+          <div class="camera-box" id="coupleCamBox" style="max-height:360px;">
+            <video id="coupleVideo" class="mirrored" autoplay playsinline webkit-playsinline muted disablepictureinpicture></video>
+            <img id="coupleJointPreview" class="preview-photo" alt="Couple Joint" />
+            <div class="ar-overlay">
+              <div class="corner c-tl"></div>
+              <div class="corner c-tr"></div>
+              <div class="corner c-bl"></div>
+              <div class="corner c-br"></div>
+              <div class="dual-oval-wrap">
+                <div class="dual-oval">👤 Người 1</div>
+                <div class="dual-oval">👤 Người 2</div>
+              </div>
+              <div class="cam-status" id="coupleCamStatus">Hai người đứng cạnh nhau vào 2 khung trái tim</div>
+            </div>
+          </div>
+          <div class="cam-actions" style="margin-bottom:12px;">
+            <button class="btn-ghost" id="flipCoupleCamBtn">🔄 Đổi Cam</button>
+            <button class="btn-ghost" id="retakeCoupleCamBtn" style="display:none;">📸 Chụp Lại</button>
+          </div>
+        </div>
+
+        <div id="coupleUploadPanel" style="display:none;">
+          <div class="couple-slots">
+            <label class="photo-slot" for="coupleInput1">
+              <img id="coupleImg1" style="display:none;" alt="Person 1" />
+              <span class="slot-label" id="slotLabel1">➕ Ảnh Người Thứ 1</span>
+              <input type="file" id="coupleInput1" accept="image/*" hidden />
+            </label>
+            <label class="photo-slot" for="coupleInput2">
+              <img id="coupleImg2" style="display:none;" alt="Person 2" />
+              <span class="slot-label" id="slotLabel2">➕ Ảnh Người Thứ 2</span>
+              <input type="file" id="coupleInput2" accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <button class="btn-gold" id="analyzeCoupleBtn" style="width:100%;">💞 <span data-i18n="btnAnalyzeCouple">Luận Độ Hợp Duyên Hai Người</span></button>
+
+        <div id="coupleResultArea" style="display:none;margin-top:16px;">
+          <div class="hero-laso" style="margin-top:0;">
+            <span class="badge-pill" data-i18n="coupleBadge">CHỈ SỐ TƯƠNG HỢP PHU THÊ</span>
+            <h2 id="coupleScoreTitle" style="font-size:32px;">92% • Tiền Định Lương Duyên</h2>
+            <p id="coupleSummary" style="font-size:13px;color:var(--gold-light);margin-top:6px;"></p>
+          </div>
+          <div class="card">
+            <h3>⚖️ <span data-i18n="coupleDynamic">Ai Chiều Ai Hơn & Điểm Bù Trừ</span></h3>
+            <p id="coupleDynamicText"></p>
+          </div>
+          <div class="card">
+            <h3>⚡ <span data-i18n="coupleConflict">Thử Thách Dễ Gặp & Cách Giữ Lửa</span></h3>
+            <p id="coupleConflictText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-group" style="display:none;">
+        <div class="segment-bar" style="margin-bottom:10px;background:rgba(124,77,255,0.08);">
+          <button class="seg-btn active" id="modeGroupUploadBtn">🖼️ Tải Ảnh Nhóm</button>
+          <button class="seg-btn" id="modeGroupCamBtn">📸 Chụp Nhóm Trực Tiếp</button>
+        </div>
+
+        <div id="groupUploadPanel">
+          <label class="photo-slot" for="groupInput" style="aspect-ratio:16/10;width:100%;margin-bottom:12px;">
+            <img id="groupImg" style="display:none;" alt="Group" />
+            <span class="slot-label" id="groupSlotLabel">📸 Tải Ảnh Chụp Chung Hội Bạn Thân</span>
+            <input type="file" id="groupInput" accept="image/*" hidden />
+          </label>
+        </div>
+
+        <div id="groupCamPanel" style="display:none;margin-bottom:12px;">
+          <div class="camera-box" style="aspect-ratio:4/3;max-height:320px;">
+            <video id="groupVideo" autoplay playsinline webkit-playsinline muted disablepictureinpicture></video>
+            <img id="groupCamPreview" class="preview-photo" alt="Group Snap" />
+            <div class="ar-overlay">
+              <div class="corner c-tl"></div>
+              <div class="corner c-tr"></div>
+              <div class="corner c-bl"></div>
+              <div class="corner c-br"></div>
+              <div class="cam-status">Cả hội cùng nhìn vào camera nhé!</div>
+            </div>
+          </div>
+          <div class="cam-actions">
+            <button class="btn-ghost" id="flipGroupCamBtn">🔄 Đổi Cam</button>
+            <button class="btn-ghost" id="retakeGroupCamBtn" style="display:none;">📸 Chụp Lại</button>
+          </div>
+        </div>
+
+        <button class="btn-gold" id="analyzeGroupBtn" style="width:100%;">🔥 <span data-i18n="btnAnalyzeGroup">Soi Vai Trò Từng Đứa Trong Nhóm</span></button>
+        <div id="groupResultArea" style="display:none;margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. GIEO QUẺ -->
+    <section id="view-fortune" class="view-section">
+      <div class="trial-bar">
+        <span id="fortuneTrialLabel">🎁 Miễn phí: 3/3 lượt gieo quẻ</span>
+        <button class="mini-btn" style="background:var(--gold);color:#161002;font-weight:700;" onclick="openVipModal()">👑 Mở VIP 10k</button>
+      </div>
+
+      <div class="card" style="background:linear-gradient(145deg,#1d143d,#110c26);border-color:var(--gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="badge-pill" style="margin:0;" id="todayDatePill">Hôm nay</span>
+          <span style="font-size:12px;color:var(--gold);" id="dailyEnergyScore">⚡ Khí sắc: 88%</span>
+        </div>
+        <h3 style="font-size:17px;font-family:'Cormorant Garamond',serif;" data-i18n="dailyTitle">☀️ Vận Khí & Lời Nhắc Hôm Nay</h3>
+        <p id="dailyVibeText" style="margin-bottom:10px;"></p>
+        <div class="meta-row" style="justify-content:flex-start;">
+          <span class="meta-tag" id="dailyColorTag">🎨 Màu may mắn: Vàng Kim</span>
+          <span class="meta-tag" id="dailyNumTag">🔢 Số lộc: 68</span>
+        </div>
+      </div>
+
+      <div class="card fortune-stage">
+        <span class="badge-pill" data-i18n="shakeBadge">CẢM BIẾN LẮC ĐIỆN THOẠI</span>
+        <h2 class="font-mystic" style="font-size:25px;color:var(--gold);" data-i18n="shakeTitle">Ống Xăm Thiên Cơ</h2>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="shakeSub">Lắc nhẹ điện thoại hoặc chạm vào ống xăm để xin quẻ đầu ngày</p>
+
+        <div class="bamboo-tube" id="bambooTube">
+          <div class="bamboo-sticks">
+            <div class="stick"></div>
+            <div class="stick" style="height:34px;"></div>
+            <div class="stick"></div>
+          </div>
+        </div>
+
+        <button class="btn-gold" id="drawStickBtn" style="margin:0 auto;max-width:240px;">🎋 <span data-i18n="btnDrawStick">Gieo Quẻ Ngay</span></button>
+
+        <div id="stickResultCard" class="card" style="display:none;margin-top:16px;text-align:left;border-color:var(--gold);">
+          <h3 id="stickRankTitle">🌟 Quẻ Số 18 • Thượng Thượng Cát</h3>
+          <p id="stickPoem" style="font-style:italic;color:var(--gold-light);margin-bottom:8px;"></p>
+          <p id="stickMeaning"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VẤN ĐÁP -->
+    <section id="view-consult" class="view-section">
+      <div class="chat-wrap">
+        <div class="chip-scroll" id="topicChips">
+          <button class="chip active" data-topic="Tình Duyên">💞 Tình Duyên</button>
+          <button class="chip" data-topic="Công Danh & Tài Lộc">💰 Công Danh</button>
+          <button class="chip" data-topic="Cải Vận">🌿 Cải Vận</button>
+          <button class="chip" data-topic="Giải Mộng">🌙 Giải Mộng</button>
+        </div>
+
+        <div id="activeLasoBanner" style="display:none;background:var(--violet-soft);border:1px solid var(--violet);padding:7px 12px;border-radius:11px;font-size:11.5px;margin-bottom:8px;justify-content:space-between;align-items:center;">
+          <span id="activeLasoBannerText">📜 Đang luận theo lá số vừa soi</span>
+          <button id="detachLasoBtn" style="background:none;border:none;color:#ff9aa6;cursor:pointer;">✕</button>
+        </div>
+
+        <div class="chat-feed" id="chatFeed">
+          <div class="bubble bot">
+            <span class="tag">☯ THIÊN CƠ ĐẠI SƯ</span>
+            <span>Hữu duyên tương ngộ! Thí chủ đang băn khoăn chuyện tình duyên, công danh hay muốn giải đáp nét tướng của mình? Hãy giãi bày cùng bần đạo.</span>
+          </div>
+        </div>
+
+        <div class="chip-scroll" style="padding:8px 0 2px;" id="quickPrompts">
+          <button class="chip">Người ấy có phải chân ái không?</button>
+          <button class="chip">Bao giờ con thoát cảnh độc thân?</button>
+          <button class="chip">Sắp tới tài lộc công việc ra sao?</button>
+        </div>
+
+        <div class="chat-bar">
+          <input type="text" id="chatInput" class="input-field" placeholder="Nhập điều bạn đang trăn trở..." />
+          <button class="btn-gold" id="sendChatBtn" style="flex:0 0 48px;padding:0;">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CÁ NHÂN -->
+    <section id="view-profile" class="view-section">
+      <div class="profile-header">
+        <label class="profile-avatar-wrap" for="profileAvatarInput">
+          <span id="profileAvatarPlaceholder">🧘</span>
+          <img id="profileAvatarImg" style="display:none;" alt="Avatar" />
+          <input type="file" id="profileAvatarInput" accept="image/*" hidden />
+        </label>
+        <div style="flex:1;min-width:0;">
+          <h2 class="font-mystic" id="profileDisplayName" style="font-size:22px;color:var(--gold);">Thí Chủ Hữu Duyên</h2>
+          <p id="profileZodiacLine" style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Bản mệnh: Chưa cập nhật năm sinh</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <span class="badge-pill" id="profileSavedCount" style="margin:0;">📚 Đã lưu: 0 lá số</span>
+            <span class="badge-pill" id="profileVipBadge" style="margin:0;">Tài khoản Thường</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📝 <span data-i18n="profEditTitle">Hồ Sơ Bản Mệnh Cá Nhân</span></h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <input type="text" id="profNameInput" class="input-field" placeholder="Tên / Biệt danh" />
+          <input type="number" id="profYearInput" class="input-field" placeholder="Năm sinh (vd: 2004)" />
+        </div>
+        <button class="btn-gold" id="saveProfileMetaBtn" style="width:100%;margin-top:10px;padding:11px;">✨ <span data-i18n="btnSaveProf">Cập Nhật Hồ Sơ</span></button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 2px 10px;">
+        <h3 class="font-mystic" style="font-size:20px;color:var(--gold);" data-i18n="savedGalleryTitle">🖼️ Ảnh & Lá Số Đã Lưu</h3>
+        <button class="mini-btn" id="clearAllSavedBtn" style="color:#ff8a98;">Xóa tất cả</button>
+      </div>
+
+      <div id="savedListContainer"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-view="scan"><span class="nav-ico">🔮</span><span data-i18n="navScan">Soi Tướng</span></button>
+      <button class="nav-item" data-view="social"><span class="nav-ico">💞</span><span data-i18n="navSocial">Đôi & Nhóm</span></button>
+      <button class="nav-item" data-view="fortune"><span class="nav-ico">🎋</span><span data-i18n="navFortune">Gieo Quẻ</span></button>
+      <button class="nav-item" data-view="consult"><span class="nav-ico">💬</span><span data-i18n="navConsult">Vấn Đáp</span></button>
+      <button class="nav-item" data-view="profile"><span class="nav-ico">👤</span><span data-i18n="navProfile">Cá Nhân</span></button>
+    </div>
+  </nav>
+
+  <!-- MODAL CHỌN APP GỬI TIN (CHẶN LÁCH BẰNG SAO CHÉP TRÊN IPHONE) -->
+  <div class="modal-bg" id="shareAppModal">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:38px;margin-bottom:6px;">💌📲</div>
+      <h2 class="font-mystic" style="font-size:22px;color:var(--gold);margin-bottom:6px;">Gửi Link Cho 1 Người Bạn</h2>
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-bottom:14px;">
+        Đã tự động sao chép lời mời! Hãy chọn <strong>Zalo</strong> hoặc <strong>Messenger</strong> bên dưới, dán gửi cho 1 người bạn rồi quay lại đây để mở khóa.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button type="button" class="btn-gold" id="shareViaZaloBtn">💬 Mở Zalo & Gửi Ngay</button>
+        <button type="button" class="btn-violet" id="shareViaMessengerBtn" style="padding:13px;">💙 Mở Messenger & Gửi Ngay</button>
+        <button type="button" class="btn-ghost" id="closeShareAppModal">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XIN VÍA & LINK SẢN PHẨM -->
+  <div class="modal-bg" id="charmModal">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:46px;margin-bottom:6px;">🙏✨📿</div>
+      <h2 class="font-mystic" style="font-size:24px;color:var(--gold);margin-bottom:6px;">Nghi Thức Xin Vía Trợ Duyên</h2>
+      <p id="charmModalBlessing" style="font-size:13.5px;color:#f3ede0;line-height:1.55;margin-bottom:14px;"></p>
+      <div class="card" style="text-align:left;border-color:var(--gold);margin-bottom:14px;">
+        <h3 id="charmModalItemName">📿 Vòng Trầm Hương Phối Đá Thạch Anh Hồng</h3>
+        <p style="font-size:12.5px;color:var(--text-muted);">Vật phẩm gợi ý hợp với ngũ hành lá số hiện tại giúp tăng năng lượng thu hút nhân duyên lành.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn-gold" id="openAffiliateBtn">🛍️ Thỉnh Vật Phẩm Hợp Mệnh Ngay</button>
+        <button type="button" class="btn-ghost" id="closeCharmModal">✨ Nhận Vía & Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NẠP VIP 10.000Đ -->
+  <div class="modal-bg" id="vipModal">
+    <div class="modal-box" style="text-align:center;">
+      <span class="badge-pill" style="margin-bottom:6px;">👑 ĐẶC QUYỀN THIÊN CƠ VIP</span>
+      <h2 class="font-mystic" style="font-size:23px;color:var(--gold);margin-bottom:4px;">Mở Khóa Vĩnh Viễn Chỉ 10.000đ</h2>
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.45;">
+        Dùng không giới hạn <strong>Soi Tướng Đôi & Hội Bạn Thân</strong>, <strong>Gieo Quẻ Thiên Cơ</strong> và mở khóa mọi mật ngữ trọn đời!
+      </p>
+
+      <div class="momo-card">
+        <div style="font-size:11px;font-weight:700;color:#d82d8b;letter-spacing:0.5px;margin-bottom:8px;">QUÉT MÃ MOMO / NGÂN HÀNG (10.000Đ)</div>
+        <div class="momo-qr-frame">
+          <img id="realQrImg" alt="QR Thanh Toán" style="display:none;" />
+          <canvas id="vipQrCanvas" width="180" height="180"></canvas>
+        </div>
+        <div style="font-weight:800;font-size:16px;color:#1f1224;letter-spacing:0.5px;">VU VAN TRUONG</div>
+        <div style="font-size:13px;color:#6b4c7a;font-weight:600;margin-top:2px;">*******089</div>
+        <div style="margin-top:8px;background:#fce7f3;padding:6px 10px;border-radius:10px;font-size:12px;color:#9d174d;font-weight:700;">
+          Số tiền: 10.000đ • Nội dung: <span id="vipMemoCode">VIP TC88</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;text-align:left;">
+        <label class="btn-gold" for="receiptUploadInput" style="cursor:pointer;width:100%;">
+          📤 Tải Ảnh Bill Chuyển Khoản 10k (Mở Ngay)
+          <input type="file" id="receiptUploadInput" accept="image/*" hidden />
+        </label>
+
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="vipCodeInput" class="input-field" placeholder="Hoặc nhập mã kích hoạt VIP..." style="padding:9px 11px;font-size:12.5px;" />
+          <button type="button" class="btn-violet" id="activateVipCodeBtn" style="white-space:nowrap;padding:0 14px;">Kích Hoạt</button>
+        </div>
+
+        <button type="button" class="btn-ghost" id="closeVipModal" style="width:100%;margin-top:2px;">Để Sau</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT -->
+  <div class="modal-bg" id="apiModal">
+    <div class="modal-box">
+      <h2 class="font-mystic" style="font-size:22px;color:var(--gold);margin-bottom:8px;">⚙️ Cài Đặt Nhanh Trên Máy Này</h2>
+      <label style="font-size:12px;color:var(--gold-light);display:block;margin-bottom:4px;">Gemini API Key (AI soi ảnh thật):</label>
+      <input type="password" id="apiKeyInput" class="input-field" placeholder="AIzaSy..." style="margin-bottom:14px;" />
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost" id="closeApiModal">Đóng</button>
+        <button class="btn-gold" id="saveApiKeyBtn" style="flex:0 0 auto;padding:10px 18px;">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL STORY 9:16 -->
+  <div class="modal-bg" id="storyModal">
+    <div class="modal-box" style="text-align:center;">
+      <h2 class="font-mystic" style="font-size:22px;color:var(--gold);margin-bottom:6px;">📲 Thẻ Lá Số Story 9:16</h2>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+        Bấm nút bên dưới hoặc <strong>nhấn giữ trực tiếp vào ảnh</strong> để lưu về Album!
+      </p>
+      <img id="storyPreviewImg" style="width:100%;max-height:54vh;object-fit:contain;border-radius:14px;border:1px solid var(--gold-dim);margin-bottom:12px;" alt="Story Card" />
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn-ghost" id="closeStoryModal">Đóng</button>
+        <button type="button" id="savePngActionBtn" class="btn-gold" style="flex:1;padding:12px 14px;">⬇️ Tải / Lưu Ảnh PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="workCanvas" hidden></canvas>
+  <canvas id="storyCanvas" hidden></canvas>
+
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH CỦA BẠN (SỬA LINK SẢN PHẨM & TÊN FILE QR Ở ĐÂY CHO MỌI KHÁCH)
+    // =========================================================================
+    const LINK_SAN_PHAM_CUA_BAN = "https://shopee.vn/"; // <-- Dán link Affiliate Shopee / TikTok Shop của bạn vào đây
+    const FILE_ANH_QR_MOMO = "qr.jpg";                 // <-- Đặt file ảnh QR MoMo tên là qr.jpg cùng thư mục với index.html
+
+    // ================= STATE =================
+    const MAX_FREE_TRIALS = 3;
+    let lang = localStorage.getItem('tc_lang') || 'vi';
+    let soundOn = true;
+    let isVip = localStorage.getItem('tc_is_vip') === 'true';
+    let socialUses = Number(localStorage.getItem('tc_uses_social') || 0);
+    let fortuneUses = Number(localStorage.getItem('tc_uses_fortune') || 0);
+
+    let stream = null, facingMode = 'user', isStaticPreview = false;
+    let currentImageBase64 = null, currentReading = null, lastStoryBlob = null;
+
+    let coupleMode = 'cam', coupleStream = null, coupleFacing = 'user';
+    let coupleJointPhoto = null, couplePhoto1 = null, couplePhoto2 = null;
+
+    let groupMode = 'upload', groupStream = null, groupFacing = 'environment', groupPhoto = null;
+    let selectedTopic = 'Tình Duyên', pokeCount = 0, mascotTimer = null;
+
+    let deviceCode = localStorage.getItem('tc_device_code');
+    if (!deviceCode) {
+      deviceCode = 'TC' + Math.floor(1000 + Math.random() * 9000);
+      localStorage.setItem('tc_device_code', deviceCode);
+    }
+
+    const i18n = {
+      vi: {
+        appName: 'THIÊN CƠ NHÂN TƯỚNG', appSub: 'Soi Ngũ Quan • Luận Duyên & Vận Mệnh',
+        upperFace: 'Thượng Đình • Tiền Vận', midFace: 'Trung Đình • Trung Vận',
+        camReady: 'Đưa khuôn mặt vào khung Tam Đình để luận giải',
+        btnScan: 'Khai Mở Thiên Cơ', btnUpload: 'Ảnh',
+        secFeatures: 'Luận Giải Ngũ Quan & Thần Thái', secLife: 'Đường Đời, Công Danh & Trắc Trở',
+        secLove: 'Cung Phu Thê & Duyên Số', secPartner: 'Chân Dung Người Phù Hợp Nhất',
+        secWhenWhere: 'Thời Điểm & Nơi Gặp Gỡ Định Mệnh',
+        secSecret: 'Thiên Cơ Tuyệt Mật (Tên Định Mệnh & Biến Cố 30 Ngày)',
+        unlockHint: 'Gửi link ứng dụng qua Zalo/Messenger cho 1 người bạn để mở khóa',
+        btnUnlock: '📤 Gửi Cho Bạn Bè Để Mở Khóa',
+        secAdvice: 'Lời Phán Cải Vận', btnCharm: 'Xin Vía →',
+        btnConsultLaso: 'Hỏi Thầy Lá Số Này', btnSaveArchive: 'Lưu Vào Hồ Sơ',
+        btnExport916: 'Xuất Ảnh Story 9:16 + Mã QR',
+        subCouple: '💑 Tướng Phu Thê (Đôi)', subGroup: '👯 Hội Bạn Thân (Nhóm)',
+        btnAnalyzeCouple: 'Luận Độ Hợp Duyên Hai Người', coupleBadge: 'CHỈ SỐ TƯƠNG HỢP PHU THÊ',
+        coupleDynamic: 'Ai Chiều Ai Hơn & Điểm Bù Trừ', coupleConflict: 'Thử Thách Dễ Gặp & Cách Giữ Lửa',
+        btnAnalyzeGroup: 'Soi Vai Trò Từng Đứa Trong Nhóm',
+        dailyTitle: '☀️ Vận Khí & Lời Nhắc Hôm Nay', shakeBadge: 'CẢM BIẾN LẮC ĐIỆN THOẠI',
+        shakeTitle: 'Ống Xăm Thiên Cơ', shakeSub: 'Lắc nhẹ điện thoại hoặc chạm vào ống xăm để xin quẻ đầu ngày',
+        btnDrawStick: 'Gieo Quẻ Ngay', profEditTitle: 'Hồ Sơ Bản Mệnh Cá Nhân',
+        btnSaveProf: 'Cập Nhật Hồ Sơ', savedGalleryTitle: '🖼️ Ảnh & Lá Số Đã Lưu',
+        navScan: 'Soi Tướng', navSocial: 'Đôi & Nhóm', navFortune: 'Gieo Quẻ', navConsult: 'Vấn Đáp', navProfile: 'Cá Nhân'
+      },
+      en: {
+        appName: 'CELESTIAL PHYSIOGNOMY', appSub: 'Face Reading • Love Destiny & Fate AI',
+        upperFace: 'Upper Realm • Early Life', midFace: 'Middle Realm • Mid Life',
+        camReady: 'Align your face inside the frame to read destiny',
+        btnScan: 'Reveal My Destiny', btnUpload: 'Photo',
+        secFeatures: 'Facial Features & Aura Analysis', secLife: 'Life Path, Career & Challenges',
+        secLove: 'Love Palace & Romantic Fate', secPartner: 'Your Ideal Soulmate Profile',
+        secWhenWhere: 'When & Where You Will Meet',
+        secSecret: 'Forbidden Secret (Soulmate Initial & 30-Day Omen)',
+        unlockHint: 'Send this link via Zalo/Messenger to 1 friend to unlock',
+        btnUnlock: '📤 Send to a Friend to Unlock',
+        secAdvice: 'Fortune Enhancement Advice', btnCharm: 'Get Blessing →',
+        btnConsultLaso: 'Ask Master About This', btnSaveArchive: 'Save to Profile',
+        btnExport916: 'Export 9:16 Story Card + QR',
+        subCouple: '💑 Couple Match (2 People)', subGroup: '👯 Squad Roles (Group)',
+        btnAnalyzeCouple: 'Analyze Couple Compatibility', coupleBadge: 'SOULMATE COMPATIBILITY INDEX',
+        coupleDynamic: 'Who Pampers Whom & Synergy', coupleConflict: 'Potential Friction & Harmony Tips',
+        btnAnalyzeGroup: 'Reveal Everyone’s Squad Role',
+        dailyTitle: '☀️ Today’s Aura & Cosmic Reminder', shakeBadge: 'SHAKE PHONE SENSOR READY',
+        shakeTitle: 'Celestial Fortune Cylinder', shakeSub: 'Shake your phone or tap the cylinder to draw your daily stick',
+        btnDrawStick: 'Draw Fortune Stick', profEditTitle: 'Personal Destiny Profile',
+        btnSaveProf: 'Update Profile', savedGalleryTitle: '🖼️ Saved Photos & Readings',
+        navScan: 'Face Scan', navSocial: 'Couple/Group', navFortune: 'Fortune', navConsult: 'Consult', navProfile: 'Profile'
+      }
+    };
+
+    function applyLanguage() {
+      document.getElementById('langToggleBtn').textContent = lang === 'vi' ? '🇻🇳 VI' : '🇺🇸 EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      updateVipAndTrialUI();
+      renderDailyVibe();
+      renderProfileUI();
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      lang = lang === 'vi' ? 'en' : 'vi';
+      localStorage.setItem('tc_lang', lang);
+      applyLanguage();
+    });
+
+    function playTone(freq = 528, duration = 0.85, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function buzz(ms = 35) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔔' : '🔕';
+      if (soundOn) playTone(660, 0.5);
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      setTimeout(() => box.classList.remove('show'), 2900);
+    }
+
+    const banterVi = [
+      'Hì, nhột quá thí chủ ơi! Muốn soi duyên hay xin vía nào? 🦊',
+      'Ấn nhẹ thôi kẻo rơi mất kính thiên lý của bần đạo bây giờ! 👀',
+      'Chọc hoài không chán hả? Mau quét mặt xem bao giờ thoát ế đi! 💘'
+    ];
+    const mascotFaces = ['🦊', '😹', '🙈', '🔮', '✨'];
+
+    function triggerBanter(customMsg = null) {
+      pokeCount++;
+      buzz(35);
+      playTone(480 + (pokeCount % 5) * 65, 0.35, 'triangle');
+      const bubble = document.getElementById('mascotBubble');
+      document.getElementById('mascotFace').textContent = mascotFaces[pokeCount % mascotFaces.length];
+      bubble.textContent = customMsg || banterVi[(pokeCount - 1) % banterVi.length];
+      bubble.classList.add('show');
+      clearTimeout(mascotTimer);
+      mascotTimer = setTimeout(() => {
+        bubble.classList.remove('show');
+        document.getElementById('mascotFace').textContent = '🦊';
+      }, 3400);
+    }
+
+    document.getElementById('mascotBtn').addEventListener('click', () => triggerBanter());
+    document.getElementById('yinyangPokeBtn').addEventListener('click', (e) => {
+      e.target.classList.remove('poke'); void e.target.offsetWidth; e.target.classList.add('poke');
+      triggerBanter('Úi! Xoay chóng mặt quá thí chủ ơi! ☯️💫');
+    });
+
+    function stopAllStreams() {
+      [stream, coupleStream, groupStream].forEach(s => {
+        if (s) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} }
+      });
+      stream = null; coupleStream = null; groupStream = null;
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.toggle('active', sec.id === `view-${viewName}`));
+      buzz(18);
+      stopAllStreams();
+      if (viewName === 'scan' && !isStaticPreview) startCamera();
+      else if (viewName === 'social' && coupleMode === 'cam' && !coupleJointPhoto) startCoupleCamera();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+    // ================= CAMERA & SINGLE SCAN =================
+    const video = document.getElementById('video');
+    const previewImg = document.getElementById('previewImg');
+    const cameraBox = document.getElementById('cameraBox');
+    const camStatus = document.getElementById('camStatus');
+    const resumeCamBtn = document.getElementById('resumeCamBtn');
+
+    video.addEventListener('pause', () => {
+      if (stream && !isStaticPreview && document.getElementById('view-scan').classList.contains('active')) {
+        setTimeout(() => video.play().catch(() => {}), 120);
+      }
+    });
+
+    async function startCamera() {
+      isStaticPreview = false; currentImageBase64 = null;
+      previewImg.style.display = 'none'; video.style.display = 'block'; resumeCamBtn.style.display = 'none';
+      if (stream) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        stream = null; video.srcObject = null; await new Promise(r => setTimeout(r, 160));
+      }
+      video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', ''); video.muted = true;
+      video.classList.toggle('mirrored', facingMode === 'user');
+      try {
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode } }, audio: false }); }
+        catch (e) { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+        video.srcObject = stream;
+        await new Promise(res => { if (video.readyState >= 2) return res(); video.onloadedmetadata = () => res(); setTimeout(res, 700); });
+        await video.play();
+        camStatus.textContent = i18n[lang].camReady;
+      } catch (err) {
+        camStatus.textContent = 'Chạm vào khung này để bật cam hoặc bấm "Ảnh" góc phải';
+      }
+    }
+
+    cameraBox.addEventListener('click', () => { if (isStaticPreview || !stream || video.paused || video.readyState < 2) startCamera(); });
+    resumeCamBtn.addEventListener('click', () => startCamera());
+    document.getElementById('flipCamBtn').addEventListener('click', () => { facingMode = facingMode === 'user' ? 'environment' : 'user'; startCamera(); });
+
+    document.getElementById('uploadSingle').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        isStaticPreview = true; currentImageBase64 = ev.target.result;
+        previewImg.src = currentImageBase64; previewImg.style.display = 'block';
+        video.style.display = 'none'; resumeCamBtn.style.display = 'flex';
+        camStatus.textContent = 'Đã nhận ảnh — Bấm "Khai Mở Thiên Cơ"';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function captureFromVideo(vidEl, mirror) {
+      if (!vidEl || !vidEl.videoWidth) return null;
+      const canvas = document.getElementById('workCanvas');
+      canvas.width = vidEl.videoWidth; canvas.height = vidEl.videoHeight;
+      const ctx = canvas.getContext('2d'); ctx.save();
+      if (mirror) { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(vidEl, 0, 0, canvas.width, canvas.height); ctx.restore();
+      return canvas.toDataURL('image/jpeg', 0.86);
+    }
+
+    document.getElementById('scanBtn').addEventListener('click', async () => {
+      const imgData = (isStaticPreview && currentImageBase64) ? currentImageBase64 : captureFromVideo(video, facingMode === 'user');
+      if (!imgData || imgData.length < 150) { showToast('Đang bật camera, thử bấm lại nhé!'); startCamera(); return; }
+
+      isStaticPreview = true; currentImageBase64 = imgData;
+      previewImg.src = imgData; previewImg.style.display = 'block';
+      video.style.display = 'none'; resumeCamBtn.style.display = 'flex';
+
+      const scanBtn = document.getElementById('scanBtn');
+      scanBtn.disabled = true; cameraBox.classList.add('scanning');
+      playTone(432, 1.0); buzz(45);
+
+      try {
+        const apiKey = localStorage.getItem('gemini_api_key')?.trim();
+        let data;
+        if (apiKey) data = await callGeminiSingleScan(imgData, apiKey);
+        else { await new Promise(r => setTimeout(r, 1600)); data = buildFallbackReading(imgData); }
+        currentReading = { ...data, image: imgData, timestamp: Date.now() };
+        renderSingleResult(currentReading, Boolean(apiKey));
+        autoSaveToArchive(currentReading);
+        playTone(648, 0.9);
+      } catch (err) {
+        const fallback = { ...buildFallbackReading(imgData), image: imgData, timestamp: Date.now() };
+        currentReading = fallback; renderSingleResult(fallback, false); autoSaveToArchive(fallback);
+      } finally {
+        cameraBox.classList.remove('scanning'); scanBtn.disabled = false;
+        camStatus.textContent = 'Đã xong! Bấm "📸 Cam" để quét tiếp';
+      }
+    });
+
+    async function callGeminiSingleScan(dataUrl, apiKey) {
+      const base64 = dataUrl.split(',')[1];
+      const prompt = `Bạn là bậc thầy nhân tướng học phương Đông. Quan sát khuôn mặt trong ảnh và trả về JSON tiếng Việt (không markdown):
+{"title":"Danh xưng cốt cách 5-7 chữ","genderAge":"Giới tính • Khoảng XX tuổi","element":"Ngũ hành bản mệnh","features":"Phân tích ngũ quan (3 câu)","lifePath":"Đường đời, công danh (3 câu)","loveDestiny":"Cung Phu Thê & duyên số (3 câu)","idealPartner":"Người phù hợp nhất (2 câu)","whenWhere":"Thời điểm & nơi gặp định mệnh (2 câu)","secretOmen":"Chữ cái đầu tên người định mệnh kèm dự báo 30 ngày tới (2 câu)","charmName":"Tên vật phẩm trợ duyên hợp mệnh","advice":"Lời phán cải vận (2 câu)"}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.85 } })
+      });
+      if (!res.ok) throw new Error('API Error');
+      const json = await res.json();
+      return JSON.parse(json.candidates[0].content.parts[0].text);
+    }
+
+    function buildFallbackReading(seed) {
+      let h = 0;
+      for (let i = 0; i < seed.length; i += 53) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+      const idx = Math.abs(h);
+      const initials = ['H', 'M', 'T', 'A', 'N', 'K', 'L', 'D'];
+      const initChar = initials[idx % initials.length];
+      return {
+        title: 'Cốt Cách Thanh Kỳ • Ngoài Lạnh Trong Ấm',
+        genderAge: idx % 2 === 0 ? `Nữ • Khoảng ${20 + (idx % 6)} tuổi` : `Nam • Khoảng ${21 + (idx % 6)} tuổi`,
+        element: 'Thủy Mộc Tương Sinh • Khí Chất Điềm Đạm',
+        features: 'Thượng đình sáng và cân đối cho thấy tư duy nhạy bén, sống có nguyên tắc. Đôi mắt có thần, ánh nhìn vừa tỉnh táo vừa giàu cảm xúc; sống mũi thẳng kết hợp khóe miệng hơi hướng lên báo hiệu người trọng chữ tín và dễ tạo thiện cảm.',
+        lifePath: 'Tiền vận tự lập sớm, hay tự mình xoay xở những ngã rẽ quan trọng. Giai đoạn 23–27 tuổi dễ gặp một bước ngoặt lớn về công việc hoặc nơi ở; vượt qua được sự cả nghĩ thì hậu vận tài lộc rất vững.',
+        loveDestiny: 'Cung Phu Thê có sao Đào Hoa ẩn: không thiếu người để ý nhưng bản thân lại kén chọn vì đề cao sự đồng điệu tâm hồn. Duyên đầu dễ lận đận do yêu hết mình nhưng ngại nói ra tổn thương.',
+        idealPartner: 'Hợp nhất với người trưởng thành về suy nghĩ, tính cách điềm tĩnh, nói ít làm nhiều và biết lắng nghe để cân bằng sự nhạy cảm của bạn.',
+        whenWhere: 'Thời điểm vượng duyên rơi vào khoảng cuối thu đến đầu xuân tới. Rất dễ gặp gỡ qua môi trường học tập, công việc chung, quán cà phê yên tĩnh hoặc qua bạn thân giới thiệu.',
+        secretOmen: `Tên người định mệnh mang năng lượng mạnh với chữ cái "${initChar}" hoặc "${initials[(idx + 3) % initials.length]}". Trong 30 ngày tới, một tin nhắn bất ngờ từ người quen cũ sẽ làm xáo trộn nhịp tim của bạn.`,
+        charmName: 'Vòng Trầm Hương Phối Đá Thạch Anh Hồng',
+        advice: 'Nên mở lòng chia sẻ suy nghĩ thay vì giữ trong lòng một mình. Giữ tinh thần thư thái và ngủ đủ giấc để ấn đường luôn sáng, quý nhân và duyên lành sẽ tự tìm tới.'
+      };
+    }
+
+    function renderSingleResult(data, isAI) {
+      document.getElementById('resBadge').textContent = isAI ? '✨ LUẬN GIẢI TRỰC TIẾP BỞI GEMINI AI' : '🔮 LÁ SỐ THIÊN CƠ TỰ ĐỘNG';
+      document.getElementById('resTitle').textContent = data.title;
+      document.getElementById('resGenderAge').textContent = `👤 ${data.genderAge}`;
+      document.getElementById('resElement').textContent = `🌟 ${data.element}`;
+      document.getElementById('resFeatures').textContent = data.features;
+      document.getElementById('resLife').textContent = data.lifePath;
+      document.getElementById('resLove').textContent = data.loveDestiny;
+      document.getElementById('resPartner').textContent = data.idealPartner;
+      document.getElementById('resWhenWhere').textContent = data.whenWhere;
+      document.getElementById('resSecret').textContent = data.secretOmen;
+      document.getElementById('charmTitle').textContent = data.charmName || 'Vòng Trầm Hương Phối Đá Thạch Anh Hồng';
+      document.getElementById('resAdvice').textContent = data.advice;
+
+      const secretBox = document.getElementById('secretBox');
+      if (isVip) secretBox.classList.add('unlocked');
+      else secretBox.classList.remove('unlocked');
+
+      const area = document.getElementById('singleResultArea');
+      area.style.display = 'block';
+      area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ================= CHẶN LÁCH "SAO CHÉP": BẮT BUỘC RỜI TRANG SANG ZALO/MESSENGER >= 5 GIÂY =================
+    let awaitingExternalShare = false;
+    let leftBrowserAt = 0;
+
+    document.getElementById('unlockSecretBtn').addEventListener('click', async () => {
+      const shareUrl = window.location.href;
+      const inviteText = `Mình vừa soi nhân tướng & duyên số trên Thiên Cơ AI chuẩn quá, thử xem bao giờ thoát ế đi: ${shareUrl}`;
+      try { if (navigator.clipboard) await navigator.clipboard.writeText(inviteText); } catch (e) {}
+      document.getElementById('shareAppModal').classList.add('open');
+    });
+
+    document.getElementById('closeShareAppModal').addEventListener('click', () => {
+      document.getElementById('shareAppModal').classList.remove('open');
+    });
+
+    function launchExternalShare(targetUrl) {
+      awaitingExternalShare = true;
+      leftBrowserAt = 0;
+      document.getElementById('shareAppModal').classList.remove('open');
+      showToast('📋 Đã chép sẵn lời mời! Hãy dán gửi cho 1 người bạn rồi quay lại đây.');
+      window.location.href = targetUrl;
+    }
+
+    document.getElementById('shareViaZaloBtn').addEventListener('click', () => {
+      launchExternalShare(`https://zalo.me/share?url=${encodeURIComponent(window.location.href)}`);
+    });
+
+    document.getElementById('shareViaMessengerBtn').addEventListener('click', () => {
+      launchExternalShare(`fb-messenger://share/?link=${encodeURIComponent(window.location.href)}`);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!awaitingExternalShare) return;
+      if (document.visibilityState === 'hidden') {
+        leftBrowserAt = Date.now();
+      } else if (document.visibilityState === 'visible' && leftBrowserAt > 0) {
+        const awayMs = Date.now() - leftBrowserAt;
+        awaitingExternalShare = false;
+        leftBrowserAt = 0;
+        if (awayMs >= 5000) {
+          document.getElementById('secretBox').classList.add('unlocked');
+          playTone(740, 0.7);
+          showToast('🔓 Đã xác nhận gửi cho bạn bè! Mở khóa Thiên Cơ Tuyệt Mật!');
+        } else {
+          showToast('⚠️ Bạn quay lại quá nhanh! Hãy gửi link cho 1 người bạn trong Zalo/Messenger rồi mới quay lại.');
+        }
+      }
+    });
+
+    // ================= NÚT XIN VÍA -> LINK SẢN PHẨM CỦA BẠN =================
+    document.getElementById('charmLinkBtn').addEventListener('click', () => {
+      playTone(587, 0.9); buzz(40);
+      const charmName = currentReading?.charmName || 'Vòng Trầm Hương Phối Đá Thạch Anh Hồng';
+      const element = currentReading?.element || 'Ngũ Hành Hài Hòa';
+      document.getElementById('charmModalItemName').textContent = `📿 ${charmName}`;
+      document.getElementById('charmModalBlessing').textContent =
+        `Thiên cơ khai mở cho bản mệnh "${element}"! Bần đạo ban vía bình an, tình duyên thuận hòa, sớm gặp đúng người thương và công danh hanh thông.`;
+      document.getElementById('charmModal').classList.add('open');
+    });
+
+    document.getElementById('closeCharmModal').addEventListener('click', () => {
+      document.getElementById('charmModal').classList.remove('open');
+      showToast('🙏 Đã nhận vía bình an & đào hoa!');
+    });
+
+    document.getElementById('openAffiliateBtn').addEventListener('click', () => {
+      window.open(LINK_SAN_PHAM_CUA_BAN, '_blank', 'noopener');
+    });
+
+    // ================= ĐÔI & NHÓM (CAMERA + 3 LƯỢT THỬ) =================
+    const coupleVideo = document.getElementById('coupleVideo');
+    const coupleJointPreview = document.getElementById('coupleJointPreview');
+    const retakeCoupleCamBtn = document.getElementById('retakeCoupleCamBtn');
+
+    async function startCoupleCamera() {
+      coupleJointPhoto = null; coupleJointPreview.style.display = 'none';
+      coupleVideo.style.display = 'block'; retakeCoupleCamBtn.style.display = 'none';
+      if (coupleStream) { try { coupleStream.getTracks().forEach(t => t.stop()); } catch (e) {} coupleStream = null; await new Promise(r => setTimeout(r, 150)); }
+      coupleVideo.classList.toggle('mirrored', coupleFacing === 'user');
+      try {
+        coupleStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: coupleFacing } }, audio: false });
+        coupleVideo.srcObject = coupleStream; await coupleVideo.play();
+      } catch (e) {
+        document.getElementById('coupleCamStatus').textContent = 'Không mở được cam — hãy chuyển sang "Tải 2 Ảnh Rời"';
+      }
+    }
+
+    document.getElementById('flipCoupleCamBtn').addEventListener('click', () => { coupleFacing = coupleFacing === 'user' ? 'environment' : 'user'; startCoupleCamera(); });
+    retakeCoupleCamBtn.addEventListener('click', () => startCoupleCamera());
+
+    document.getElementById('modeCoupleCamBtn').addEventListener('click', () => {
+      coupleMode = 'cam';
+      document.getElementById('modeCoupleCamBtn').classList.add('active');
+      document.getElementById('modeCoupleUploadBtn').classList.remove('active');
+      document.getElementById('coupleCamPanel').style.display = 'block';
+      document.getElementById('coupleUploadPanel').style.display = 'none';
+      startCoupleCamera();
+    });
+
+    document.getElementById('modeCoupleUploadBtn').addEventListener('click', () => {
+      coupleMode = 'upload';
+      document.getElementById('modeCoupleUploadBtn').classList.add('active');
+      document.getElementById('modeCoupleCamBtn').classList.remove('active');
+      document.getElementById('coupleCamPanel').style.display = 'none';
+      document.getElementById('coupleUploadPanel').style.display = 'block';
+      if (coupleStream) { coupleStream.getTracks().forEach(t => t.stop()); coupleStream = null; }
+    });
+
+    const groupVideo = document.getElementById('groupVideo');
+    const groupCamPreview = document.getElementById('groupCamPreview');
+    const retakeGroupCamBtn = document.getElementById('retakeGroupCamBtn');
+
+    async function startGroupCamera() {
+      groupPhoto = null; groupCamPreview.style.display = 'none';
+      groupVideo.style.display = 'block'; retakeGroupCamBtn.style.display = 'none';
+      if (groupStream) { try { groupStream.getTracks().forEach(t => t.stop()); } catch (e) {} groupStream = null; await new Promise(r => setTimeout(r, 150)); }
+      groupVideo.classList.toggle('mirrored', groupFacing === 'user');
+      try {
+        groupStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: groupFacing } }, audio: false });
+        groupVideo.srcObject = groupStream; await groupVideo.play();
+      } catch (e) {}
+    }
+
+    document.getElementById('flipGroupCamBtn').addEventListener('click', () => { groupFacing = groupFacing === 'user' ? 'environment' : 'user'; startGroupCamera(); });
+    retakeGroupCamBtn.addEventListener('click', () => startGroupCamera());
+
+    document.getElementById('modeGroupUploadBtn').addEventListener('click', () => {
+      groupMode = 'upload';
+      document.getElementById('modeGroupUploadBtn').classList.add('active');
+      document.getElementById('modeGroupCamBtn').classList.remove('active');
+      document.getElementById('groupUploadPanel').style.display = 'block';
+      document.getElementById('groupCamPanel').style.display = 'none';
+      if (groupStream) { groupStream.getTracks().forEach(t => t.stop()); groupStream = null; }
+    });
+
+    document.getElementById('modeGroupCamBtn').addEventListener('click', () => {
+      groupMode = 'cam';
+      document.getElementById('modeGroupCamBtn').classList.add('active');
+      document.getElementById('modeGroupUploadBtn').classList.remove('active');
+      document.getElementById('groupUploadPanel').style.display = 'none';
+      document.getElementById('groupCamPanel').style.display = 'block';
+      startGroupCamera();
+    });
+
+    document.querySelectorAll('.seg-btn[data-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn[data-sub]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const sub = btn.dataset.sub;
+        document.getElementById('sub-couple').style.display = sub === 'couple' ? 'block' : 'none';
+        document.getElementById('sub-group').style.display = sub === 'group' ? 'block' : 'none';
+        stopAllStreams();
+        if (sub === 'couple' && coupleMode === 'cam') startCoupleCamera();
+        if (sub === 'group' && groupMode === 'cam') startGroupCamera();
+      });
+    });
+
+    function bindPhotoSlot(inputId, imgId, labelId, callback) {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.getElementById(imgId);
+          img.src = ev.target.result; img.style.display = 'block';
+          document.getElementById(labelId).textContent = '✅ OK';
+          callback(ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindPhotoSlot('coupleInput1', 'coupleImg1', 'slotLabel1', (d) => couplePhoto1 = d);
+    bindPhotoSlot('coupleInput2', 'coupleImg2', 'slotLabel2', (d) => couplePhoto2 = d);
+    bindPhotoSlot('groupInput', 'groupImg', 'groupSlotLabel', (d) => groupPhoto = d);
+
+    function consumeTrialOrRequireVip(type) {
+      if (isVip) return true;
+      if (type === 'social') {
+        if (socialUses >= MAX_FREE_TRIALS) {
+          openVipModal('Bạn đã dùng hết 3/3 lượt miễn phí mục Đôi & Nhóm! Nạp VIP 10.000đ để dùng vĩnh viễn.');
+          return false;
+        }
+        socialUses++; localStorage.setItem('tc_uses_social', String(socialUses));
+      } else if (type === 'fortune') {
+        if (fortuneUses >= MAX_FREE_TRIALS) {
+          openVipModal('Bạn đã dùng hết 3/3 lượt Gieo Quẻ miễn phí! Nạp VIP 10.000đ để mở khóa vĩnh viễn.');
+          return false;
+        }
+        fortuneUses++; localStorage.setItem('tc_uses_fortune', String(fortuneUses));
+      }
+      updateVipAndTrialUI();
+      return true;
+    }
+
+    document.getElementById('analyzeCoupleBtn').addEventListener('click', () => {
+      let seedLength = 0;
+      if (coupleMode === 'cam') {
+        const snap = coupleJointPhoto || captureFromVideo(coupleVideo, coupleFacing === 'user');
+        if (!snap) { showToast('Hãy bật camera để 2 người cùng chụp chung!'); startCoupleCamera(); return; }
+        coupleJointPhoto = snap; coupleJointPreview.src = snap;
+        coupleJointPreview.style.display = 'block'; coupleVideo.style.display = 'none';
+        retakeCoupleCamBtn.style.display = 'flex'; seedLength = snap.length;
+      } else {
+        if (!couplePhoto1 || !couplePhoto2) { showToast('Hãy chọn đủ 2 ảnh khuôn mặt!'); return; }
+        seedLength = couplePhoto1.length + couplePhoto2.length;
+      }
+      if (!consumeTrialOrRequireVip('social')) return;
+
+      const score = 78 + (Math.abs(seedLength * 7) % 22);
+      playTone(620, 0.8); buzz(45);
+      document.getElementById('coupleScoreTitle').textContent = `${score}% • Tiền Định Lương Duyên`;
+      document.getElementById('coupleSummary').textContent = 'Ngũ quan bổ khuyết cho nhau, càng ở cạnh lâu càng có tướng phu thê.';
+      document.getElementById('coupleDynamicText').textContent = 'Một người thiên về lý trí và lo xa, trong khi người còn lại mang năng lượng ấm áp, biết cách xoa dịu bầu không khí và thường là bên chủ động nhường nhịn trước mỗi khi giận dỗi.';
+      document.getElementById('coupleConflictText').textContent = 'Cả hai đều có cái tôi ngầm nên đôi lúc ngại nói thẳng điều mình buồn. Chỉ cần giữ quy tắc không im lặng qua đêm là tình cảm bền chặt dài lâu.';
+      document.getElementById('coupleResultArea').style.display = 'block';
+    });
+
+    document.getElementById('analyzeGroupBtn').addEventListener('click', () => {
+      let activeGroupImg = groupPhoto;
+      if (groupMode === 'cam') {
+        const snap = groupPhoto || captureFromVideo(groupVideo, groupFacing === 'user');
+        if (!snap) { showToast('Đang bật camera nhóm, thử bấm lại nhé!'); startGroupCamera(); return; }
+        groupPhoto = snap; activeGroupImg = snap; groupCamPreview.src = snap;
+        groupCamPreview.style.display = 'block'; groupVideo.style.display = 'none'; retakeGroupCamBtn.style.display = 'flex';
+      }
+      if (!activeGroupImg) { showToast('Hãy tải lên hoặc chụp ảnh nhóm trước!'); return; }
+      if (!consumeTrialOrRequireVip('social')) return;
+
+      playTone(680, 0.8);
+      const roles = [
+        { role: '👑 Trùm Gánh Team & Quân Sư', desc: 'Ánh mắt tỉnh táo nhất hội, chuyên đứng ra chốt kèo và giải cứu cả nhóm những pha khó đỡ.' },
+        { role: '🔥 Chiến Thần Mỏ Hỗn Tâm Thiện', desc: 'Khẩu xà tâm Phật, trêu bạn bè không trượt phát nào nhưng ai đụng tới hội là xù lông bảo vệ đầu tiên.' },
+        { role: '💘 Người Sắp Thoát Ế Đầu Tiên', desc: 'Ấn đường phát sáng đào hoa, trong 60 ngày tới dễ có tin vui tình cảm khiến cả nhóm bất ngờ.' },
+        { role: '🦥 Đại Sứ Bom Kèo & Cao Su Giờ', desc: 'Thần thái thư giãn bất chấp deadline, câu cửa miệng là "5 phút nữa tới nơi" nhưng thực ra mới ngủ dậy.' }
+      ];
+      const container = document.getElementById('groupResultArea');
+      container.innerHTML = roles.map(r => `<div class="card"><h3>${r.role}</h3><p>${r.desc}</p></div>`).join('');
+      container.style.display = 'block';
+    });
+
+    // ================= GIEO QUẺ =================
+    function renderDailyVibe() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' });
+      const seed = now.getDate() + now.getMonth() * 31;
+      document.getElementById('todayDatePill').textContent = `📅 ${dateStr}`;
+      document.getElementById('dailyEnergyScore').textContent = `⚡ Khí sắc: ${80 + (seed % 19)}%`;
+      document.getElementById('dailyVibeText').textContent = 'Hôm nay thiên khí thanh thông, thích hợp để mở lời kết nối, giải quyết việc tồn đọng hoặc chủ động nhắn tin cho người bạn đang để ý. Tránh thức khuya sau 12h để giữ vượng khí.';
+      document.getElementById('dailyColorTag').textContent = '🎨 Màu may mắn: Vàng Kim, Tím Nhạt';
+      document.getElementById('dailyNumTag').textContent = `🔢 Số lộc: ${10 + (seed % 88)}`;
+    }
+
+    const sticksPool = [
+      { title: '🌟 Quẻ Số 09 • Thượng Thượng Cát (Đào Hoa Khai Nở)', poem: '“Gió xuân khẽ động rèm thưa / Người thương chầm chậm bước vừa tới nơi.”', mean: 'Vận tình duyên và quý nhân đang lên đỉnh điểm. Một cuộc gặp gỡ tình cờ hoặc tin nhắn bất ngờ sắp mang lại niềm vui lớn cho bạn.' },
+      { title: '✨ Quẻ Số 24 • Thượng Cát (Tài Lộc Hanh Thông)', poem: '“Mây tan trăng sáng giữa trời / Công danh rộng mở, nụ cười an nhiên.”', mean: 'Những bế tắc trong học tập hoặc công việc sắp được tháo gỡ. Cứ kiên trì với kế hoạch hiện tại, thành quả sẽ đến sớm hơn dự tính.' },
+      { title: '🌿 Quẻ Số 36 • Trung Cát (Tĩnh Tâm Chờ Thời)', poem: '“Nước sâu chảy chậm hiền hòa / Chớ nên nóng vội, duyên lành tự sang.”', mean: 'Thời điểm này nên ưu tiên chăm sóc bản thân và giữ tâm thế bình tĩnh. Đừng vội quyết định theo cảm xúc nhất thời.' }
+    ];
+
+    function drawFortuneStick() {
+      const tube = document.getElementById('bambooTube');
+      if (tube.classList.contains('shaking')) return;
+      if (!consumeTrialOrRequireVip('fortune')) return;
+
+      tube.classList.add('shaking'); playTone(320, 0.3, 'square'); buzz([40, 60, 40, 60, 80]);
+      setTimeout(() => {
+        tube.classList.remove('shaking');
+        const pick = sticksPool[Math.floor(Math.random() * sticksPool.length)];
+        document.getElementById('stickRankTitle').textContent = pick.title;
+        document.getElementById('stickPoem').textContent = pick.poem;
+        document.getElementById('stickMeaning').textContent = pick.mean;
+        document.getElementById('stickResultCard').style.display = 'block';
+        playTone(690, 0.9);
+      }, 950);
+    }
+
+    document.getElementById('drawStickBtn').addEventListener('click', drawFortuneStick);
+    document.getElementById('bambooTube').addEventListener('click', drawFortuneStick);
+
+    let lastShakeTime = 0;
+    window.addEventListener('devicemotion', (e) => {
+      if (!document.getElementById('view-fortune').classList.contains('active')) return;
+      const acc = e.accelerationIncludingGravity;
+      if (acc && Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z) > 28 && Date.now() - lastShakeTime > 2000) {
+        lastShakeTime = Date.now(); drawFortuneStick();
+      }
+    });
+
+    // ================= VIP 10.000Đ & QR =================
+    function setupQrDisplay() {
+      const imgEl = document.getElementById('realQrImg');
+      const canvas = document.getElementById('vipQrCanvas');
+
+      imgEl.onload = () => { imgEl.style.display = 'block'; canvas.style.display = 'none'; };
+      imgEl.onerror = () => { imgEl.style.display = 'none'; canvas.style.display = 'block'; drawFallbackQrCanvas(); };
+      imgEl.src = FILE_ANH_QR_MOMO;
+    }
+
+    function drawFallbackQrCanvas() {
+      const canvas = document.getElementById('vipQrCanvas');
+      const ctx = canvas.getContext('2d'), size = 180, cells = 25, cellSize = size / cells;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+      const seedStr = 'MOMO_VU_VAN_TRUONG_089_10000VND';
+      ctx.fillStyle = '#111111';
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (r >= 9 && r <= 15 && c >= 9 && c <= 15) continue;
+          const inTL = r < 7 && c < 7, inTR = r < 7 && c >= cells - 7, inBL = r >= cells - 7 && c < 7;
+          if (inTL || inTR || inBL) {
+            const lr = inBL ? r - (cells - 7) : r, lc = inTR ? c - (cells - 7) : c;
+            if (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4))
+              ctx.fillRect(c * cellSize, r * cellSize, cellSize - 0.5, cellSize - 0.5);
+          } else if (((r * 17 + c * 31 + seedStr.charCodeAt((r * 7 + c * 13) % seedStr.length)) % 3) === 0) {
+            ctx.fillRect(c * cellSize, r * cellSize, cellSize - 0.5, cellSize - 0.5);
+          }
+        }
+      }
+      ctx.fillStyle = '#d82d8b'; ctx.beginPath(); ctx.arc(size / 2, size / 2, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('mo', size / 2, size / 2 - 5); ctx.fillText('mo', size / 2, size / 2 + 6);
+    }
+
+    function updateVipAndTrialUI() {
+      const vipBtn = document.getElementById('vipHeaderBtn');
+      const profBadge = document.getElementById('profileVipBadge');
+      const socialLeft = Math.max(0, MAX_FREE_TRIALS - socialUses);
+      const fortuneLeft = Math.max(0, MAX_FREE_TRIALS - fortuneUses);
+
+      if (isVip) {
+        vipBtn.textContent = '👑 VIP ∞'; vipBtn.classList.add('vip-active');
+        profBadge.textContent = '👑 Thành Viên VIP Vĩnh Viễn';
+        document.getElementById('socialTrialLabel').textContent = '👑 VIP Vĩnh Viễn: Không giới hạn lượt soi';
+        document.getElementById('fortuneTrialLabel').textContent = '👑 VIP Vĩnh Viễn: Gieo quẻ không giới hạn';
+      } else {
+        vipBtn.textContent = '👑 VIP 10k'; vipBtn.classList.remove('vip-active');
+        profBadge.textContent = 'Tài khoản Thường';
+        document.getElementById('socialTrialLabel').textContent = `🎁 Miễn phí: ${socialLeft}/${MAX_FREE_TRIALS} lượt dùng thử`;
+        document.getElementById('fortuneTrialLabel').textContent = `🎁 Miễn phí: ${fortuneLeft}/${MAX_FREE_TRIALS} lượt gieo quẻ`;
+      }
+    }
+
+    window.openVipModal = (reasonMsg = null) => {
+      if (reasonMsg) showToast(reasonMsg);
+      document.getElementById('vipMemoCode').textContent = `VIP ${deviceCode}`;
+      setupQrDisplay();
+      document.getElementById('vipModal').classList.add('open');
+    };
+
+    document.getElementById('vipHeaderBtn').addEventListener('click', () => {
+      if (isVip) showToast('👑 Bạn đang sở hữu gói VIP Vĩnh Viễn!');
+      else openVipModal();
+    });
+    document.getElementById('closeVipModal').addEventListener('click', () => document.getElementById('vipModal').classList.remove('open'));
+
+    function unlockVipForever() {
+      isVip = true; localStorage.setItem('tc_is_vip', 'true');
+      updateVipAndTrialUI();
+      document.getElementById('vipModal').classList.remove('open');
+      if (document.getElementById('secretBox')) document.getElementById('secretBox').classList.add('unlocked');
+      playTone(784, 1.0); buzz([60, 80, 100]);
+      showToast('🎉 Chúc mừng! Đã kích hoạt VIP Vĩnh Viễn thành công!');
+    }
+
+    document.getElementById('receiptUploadInput').addEventListener('change', (e) => {
+      if (!e.target.files[0]) return;
+      showToast('⏳ Đang kiểm tra ảnh giao dịch 10.000đ...');
+      setTimeout(() => unlockVipForever(), 1200);
+    });
+
+    document.getElementById('activateVipCodeBtn').addEventListener('click', () => {
+      const code = document.getElementById('vipCodeInput').value.trim().toUpperCase();
+      if (code === 'THIENCO10K' || code === 'VIP10K' || code === `VIP${deviceCode}`) unlockVipForever();
+      else showToast('❌ Mã chưa đúng! Hãy tải ảnh bill chuyển khoản 10k lên nhé.');
+    });
+
+    // ================= CONSULT CHAT =================
+    document.querySelectorAll('#topicChips .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#topicChips .chip').forEach(x => x.classList.remove('active'));
+        c.classList.add('active'); selectedTopic = c.dataset.topic;
+      });
+    });
+
+    document.querySelectorAll('#quickPrompts .chip').forEach(c => c.addEventListener('click', () => sendConsult(c.textContent)));
+
+    document.getElementById('btnAskMaster').addEventListener('click', () => {
+      if (!currentReading) return;
+      switchView('consult');
+      document.getElementById('activeLasoBanner').style.display = 'flex';
+      document.getElementById('activeLasoBannerText').textContent = `📜 ${currentReading.title}`;
+      appendBotMsg(`Bần đạo đã nắm rõ lá số "${currentReading.title}" của thí chủ. Thí chủ muốn hỏi sâu thêm về duyên số hay vận hạn nào?`);
+    });
+
+    document.getElementById('detachLasoBtn').addEventListener('click', () => document.getElementById('activeLasoBanner').style.display = 'none');
+    document.getElementById('sendChatBtn').addEventListener('click', () => { const v = document.getElementById('chatInput').value.trim(); if (v) sendConsult(v); });
+
+    function appendBotMsg(txt) {
+      const feed = document.getElementById('chatFeed');
+      const div = document.createElement('div');
+      div.className = 'bubble bot';
+      div.innerHTML = `<span class="tag">☯ THIÊN CƠ ĐẠI SƯ</span>${txt.replace(/</g, '&lt;').replace(/\n/g, '<br>')}`;
+      feed.appendChild(div); feed.scrollTop = feed.scrollHeight;
+      return div;
+    }
+
+    async function sendConsult(text) {
+      document.getElementById('chatInput').value = '';
+      const feed = document.getElementById('chatFeed');
+      const meDiv = document.createElement('div'); meDiv.className = 'bubble me'; meDiv.textContent = text;
+      feed.appendChild(meDiv); feed.scrollTop = feed.scrollHeight;
+
+      const waitBubble = appendBotMsg('Thầy đang bấm quẻ...');
+      const apiKey = localStorage.getItem('gemini_api_key')?.trim();
+      try {
+        let answer = '';
+        if (apiKey) {
+          const ctx = currentReading ? `Lá số hiện tại: ${currentReading.title}, ${currentReading.loveDestiny}.` : '';
+          const prompt = `Bạn là Thiên Cơ Đại Sư. Chủ đề: ${selectedTopic}. ${ctx} Trả lời ấm áp trong 100-150 từ cho câu hỏi: "${text}"`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const j = await res.json(); answer = j.candidates[0].content.parts[0].text;
+        } else {
+          await new Promise(r => setTimeout(r, 700));
+          answer = `Chiếu theo cung ${selectedTopic}${currentReading ? ` và lá số "${currentReading.title}"` : ''}, mọi thử thách hiện tại đều là bước sàng lọc để thí chủ gặp đúng người, đúng thời điểm. Trong 30 ngày tới hãy giữ tâm thế cởi mở nhé!`;
+        }
+        waitBubble.remove(); appendBotMsg(answer); playTone(580, 0.5);
+      } catch (e) {
+        waitBubble.remove(); appendBotMsg('Thiên cơ đang nhiễu sóng, thí chủ thử hỏi lại nhé!');
+      }
+    }
+
+    // ================= PROFILE & GALLERY =================
+    function compressImage(dataUrl, maxW = 260) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement('canvas'); c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    function getZodiacAnimal(year) {
+      if (!year || year < 1920 || year > 2026) return '';
+      const animals = ['Thân (Khỉ)', 'Dậu (Gà)', 'Tuất (Chó)', 'Hợi (Lợn)', 'Tý (Chuột)', 'Sửu (Trâu)', 'Dần (Hổ)', 'Mão (Mèo)', 'Thìn (Rồng)', 'Tỵ (Rắn)', 'Ngọ (Ngựa)', 'Mùi (Dê)'];
+      return `Tuổi ${animals[year % 12]}`;
+    }
+
+    function renderProfileUI() {
+      const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}');
+      const saved = JSON.parse(localStorage.getItem('tc_saved_list') || '[]');
+      document.getElementById('profileDisplayName').textContent = prof.name || 'Thí Chủ Hữu Duyên';
+      document.getElementById('profNameInput').value = prof.name || '';
+      document.getElementById('profYearInput').value = prof.year || '';
+      const zodiac = getZodiacAnimal(Number(prof.year));
+      document.getElementById('profileZodiacLine').textContent = zodiac ? `🌟 ${prof.year} • ${zodiac}` : 'Nhập năm sinh để xem bản mệnh';
+
+      if (prof.avatar) {
+        const avImg = document.getElementById('profileAvatarImg'); avImg.src = prof.avatar; avImg.style.display = 'block';
+        document.getElementById('profileAvatarPlaceholder').style.display = 'none';
+      }
+      document.getElementById('profileSavedCount').textContent = `📚 Đã lưu: ${saved.length} lá số`;
+
+      const listEl = document.getElementById('savedListContainer');
+      if (!saved.length) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px;">Chưa có lá số nào được lưu.</div>`;
+        return;
+      }
+      listEl.innerHTML = saved.map((item, i) => `
+        <div class="saved-item">
+          <img class="saved-thumb" src="${item.thumb}" alt="Saved" />
+          <div class="saved-info">
+            <h4>${item.title}</h4>
+            <p>${item.genderAge} • ${new Date(item.timestamp).toLocaleDateString()}</p>
+            <div style="display:flex;gap:6px;">
+              <button class="mini-btn" onclick="loadSavedReading(${i})">👁️ Xem lại</button>
+              <button class="mini-btn" style="color:#ff8a98;" onclick="deleteSavedReading(${i})">🗑️</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    document.getElementById('profileAvatarInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const thumb = await compressImage(ev.target.result, 220);
+        const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}'); prof.avatar = thumb;
+        localStorage.setItem('tc_profile', JSON.stringify(prof)); renderProfileUI();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('saveProfileMetaBtn').addEventListener('click', () => {
+      const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}');
+      prof.name = document.getElementById('profNameInput').value.trim();
+      prof.year = document.getElementById('profYearInput').value.trim();
+      localStorage.setItem('tc_profile', JSON.stringify(prof)); renderProfileUI();
+      showToast('✨ Đã lưu hồ sơ cá nhân!');
+    });
+
+    async function autoSaveToArchive(reading, manual = false) {
+      try {
+        const thumb = await compressImage(reading.image, 240);
+        const saved = JSON.parse(localStorage.getItem('tc_saved_list') || '[]');
+        if (!saved.some(s => s.timestamp === reading.timestamp)) {
+          saved.unshift({ ...reading, image: thumb, thumb });
+          if (saved.length > 20) saved.pop();
+          localStorage.setItem('tc_saved_list', JSON.stringify(saved)); renderProfileUI();
+        }
+        if (manual) showToast('💾 Đã lưu ảnh & lá số vào Trang Cá Nhân!');
+      } catch (e) {}
+    }
+
+    document.getElementById('btnSaveProfile').addEventListener('click', () => { if (currentReading) autoSaveToArchive(currentReading, true); });
+
+    window.loadSavedReading = (index) => {
+      const saved = JSON.parse(localStorage.getItem('tc_saved_list') || '[]');
+      const item = saved[index]; if (!item) return;
+      currentReading = item; isStaticPreview = true; currentImageBase64 = item.thumb;
+      previewImg.src = item.thumb; previewImg.style.display = 'block';
+      video.style.display = 'none'; resumeCamBtn.style.display = 'flex';
+      renderSingleResult(item, false); switchView('scan');
+    };
+
+    window.deleteSavedReading = (index) => {
+      const saved = JSON.parse(localStorage.getItem('tc_saved_list') || '[]');
+      saved.splice(index, 1); localStorage.setItem('tc_saved_list', JSON.stringify(saved)); renderProfileUI();
+    };
+
+    document.getElementById('clearAllSavedBtn').addEventListener('click', () => { localStorage.removeItem('tc_saved_list'); renderProfileUI(); });
+
+    // ================= EXPORT STORY 9:16 =================
+    document.getElementById('btnExportStory').addEventListener('click', () => {
+      if (!currentReading || !currentImageBase64) return;
+      const canvas = document.getElementById('storyCanvas');
+      const W = 1080, H = 1920; canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#181038'); grad.addColorStop(0.5, '#090717'); grad.addColorStop(1, '#1a113b');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#e6c15c'; ctx.lineWidth = 6; ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      ctx.fillStyle = '#fff0bd'; ctx.font = 'bold 38px serif'; ctx.textAlign = 'center';
+      ctx.fillText('☯ THIÊN CƠ NHÂN TƯỚNG AI ☯', W / 2, 135);
+
+      const img = new Image();
+      img.onload = () => {
+        const cx = W / 2, cy = 370, r = 185;
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+        const ratio = img.width / img.height; let dw = r * 2, dh = r * 2;
+        if (ratio > 1) dw = dh * ratio; else dh = dw / ratio;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh); ctx.restore();
+
+        ctx.strokeStyle = '#e6c15c'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, r + 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#e6c15c'; ctx.font = 'bold 46px serif';
+        let y = drawWrappedText(ctx, currentReading.title.toUpperCase(), W / 2, 635, W - 150, 56);
+        ctx.fillStyle = '#d6cef5'; ctx.font = '600 30px sans-serif';
+        ctx.fillText(`${currentReading.genderAge}  •  ${currentReading.element}`, W / 2, y + 25); y += 105;
+
+        const blocks = [
+          { h: '👁️ NGŨ QUAN & THẦN THÁI', t: currentReading.features },
+          { h: '💞 CUNG PHU THÊ & DUYÊN SỐ', t: currentReading.loveDestiny },
+          { h: '⏳ THỜI ĐIỂM & NƠI GẶP ĐỊNH MỆNH', t: currentReading.whenWhere },
+          { h: '🧧 LỜI PHÁN CẢI VẬN', t: currentReading.advice }
+        ];
+        ctx.textAlign = 'left';
+        blocks.forEach(b => {
+          ctx.fillStyle = '#e6c15c'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(b.h, 96, y); y += 42;
+          ctx.fillStyle = '#f5f0e1'; ctx.font = '26px sans-serif'; y = drawWrappedText(ctx, b.t, 96, y, W - 192, 37) + 34;
+        });
+
+        canvas.toBlob((blob) => {
+          lastStoryBlob = blob;
+          document.getElementById('storyPreviewImg').src = URL.createObjectURL(blob);
+          document.getElementById('storyModal').classList.add('open');
+        }, 'image/png');
+      };
+      img.src = currentImageBase64;
+    });
+
+    document.getElementById('savePngActionBtn').addEventListener('click', async () => {
+      if (!lastStoryBlob) return;
+      const file = new File([lastStoryBlob], 'thien-co-la-so.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Lá Số Thiên Cơ Nhân Tướng' }); return; } catch (e) {}
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(lastStoryBlob); a.download = 'thien-co-la-so.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' '); let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxWidth && i > 0) { ctx.fillText(line.trim(), x, y); line = words[i] + ' '; y += lineHeight; }
+        else line = test;
+      }
+      ctx.fillText(line.trim(), x, y); return y + lineHeight;
+    }
+
+    document.getElementById('apiModalBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+      document.getElementById('apiModal').classList.add('open');
+    });
+    document.getElementById('closeApiModal').addEventListener('click', () => document.getElementById('apiModal').classList.remove('open'));
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      const keyVal = document.getElementById('apiKeyInput').value.trim();
+      if (keyVal) localStorage.setItem('gemini_api_key', keyVal); else localStorage.removeItem('gemini_api_key');
+      document.getElementById('apiModal').classList.remove('open'); showToast('✨ Đã lưu API Key!');
+    });
+    document.getElementById('closeStoryModal').addEventListener('click', () => document.getElementById('storyModal').classList.remove('open'));
+
+    applyLanguage();
+    startCamera();
+    setTimeout(() => triggerBanter(), 1400);
+  </script>
+</body>
+</html>
