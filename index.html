@@ -343,6 +343,7 @@
       width: 100%; background: var(--bg-surface-strong); border: 1px solid var(--gold-dim);
       color: var(--text-main); padding: 11px 13px; border-radius: 13px; font-family: inherit; font-size: 13.5px; outline: none;
     }
+    select.input-field option { background: #15102b; color: #f7f3e8; }
 
     .profile-header {
       display: flex; align-items: center; gap: 14px;
@@ -481,7 +482,7 @@
           <span class="badge-pill" id="resBadge">LÁ SỐ NHÂN TƯỚNG AI</span>
           <h2 id="resTitle">Cốt Cách Thanh Tú • Mệnh Đào Hoa Ẩn</h2>
           <div class="meta-row">
-            <span class="meta-tag" id="resGenderAge">👤 Nữ • 22 tuổi</span>
+            <span class="meta-tag" id="resGenderAge">👤 Nam • 22 tuổi</span>
             <span class="meta-tag" id="resElement">🌟 Thủy Mộc Tương Sinh</span>
           </div>
         </div>
@@ -511,7 +512,6 @@
           <p id="resWhenWhere"></p>
         </div>
 
-        <!-- CHIA SẺ QUA ZALO/MESSENGER TỐI THIỂU 5 GIÂY MỚI MỞ -->
         <div class="card secret-card" id="secretBox">
           <h3>🔐 <span data-i18n="secSecret">Thiên Cơ Tuyệt Mật (Tên Định Mệnh & Biến Cố 30 Ngày)</span></h3>
           <p class="secret-blur" id="resSecret"></p>
@@ -550,7 +550,7 @@
       </div>
     </section>
 
-    <!-- 2. SOI ĐÔI & HỘI BẠN (DÙNG THỬ 3 LƯỢT -> VIP 10K) -->
+    <!-- 2. SOI ĐÔI & HỘI BẠN -->
     <section id="view-social" class="view-section">
       <div class="trial-bar">
         <span id="socialTrialLabel">🎁 Miễn phí: 3/3 lượt dùng thử</span>
@@ -763,6 +763,13 @@
           <input type="text" id="profNameInput" class="input-field" placeholder="Tên / Biệt danh" />
           <input type="number" id="profYearInput" class="input-field" placeholder="Năm sinh (vd: 2004)" />
         </div>
+        <div style="margin-top:8px;">
+          <select id="profGenderInput" class="input-field">
+            <option value="auto">Giới tính: Tự động nhận diện qua khuôn mặt</option>
+            <option value="Nam">Giới tính: Nam</option>
+            <option value="Nữ">Giới tính: Nữ</option>
+          </select>
+        </div>
         <button class="btn-gold" id="saveProfileMetaBtn" style="width:100%;margin-top:10px;padding:11px;">✨ <span data-i18n="btnSaveProf">Cập Nhật Hồ Sơ</span></button>
       </div>
 
@@ -785,7 +792,7 @@
     </div>
   </nav>
 
-  <!-- MODAL CHỌN APP GỬI TIN (CHẶN LÁCH BẰNG SAO CHÉP TRÊN IPHONE) -->
+  <!-- MODAL CHỌN APP GỬI TIN -->
   <div class="modal-bg" id="shareAppModal">
     <div class="modal-box" style="text-align:center;">
       <div style="font-size:38px;margin-bottom:6px;">💌📲</div>
@@ -891,7 +898,7 @@
     // =========================================================================
     // 1. DANH SÁCH SẢN PHẨM CỦA BẠN (THÊM NHIỀU TÊN SẢN PHẨM & LINK TẠI ĐÂY)
     // =========================================================================
-    const DANH_SACH_SAN_PHAM = [
+   const DANH_SACH_SAN_PHAM = [
       {
         ten: "Vòng Bình An",
         moTa: "Bình an, may mắn, xua tan vận xui và khai thông cung Phu Thê.",
@@ -923,7 +930,6 @@
     ];
 
     const FILE_ANH_QR_MOMO = "https://i.postimg.cc/mhW4KJCR/qr.jpg"; // Đặt file ảnh QR MoMo tên qr.jpg cùng thư mục với index.html
-
     // ================= STATE =================
     const MAX_FREE_TRIALS = 3;
     let lang = localStorage.getItem('tc_lang') || 'vi';
@@ -1154,7 +1160,7 @@
       return canvas.toDataURL('image/jpeg', 0.86);
     }
 
-    // Kiểm tra khuôn mặt thật + phân tích sinh trắc tuổi & giới tính
+    // Kiểm tra khuôn mặt thật + phân tích sinh trắc tuổi & giới tính chuẩn
     function verifyAndAnalyzeFace(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -1165,7 +1171,6 @@
           const ctx = c.getContext('2d');
           ctx.drawImage(img, 0, 0, W, H);
 
-          // 1. Kiểm tra bằng FaceDetector gốc của trình duyệt (nếu hỗ trợ)
           let nativeFaceCount = null;
           if ('FaceDetector' in window) {
             try {
@@ -1181,15 +1186,17 @@
             } catch (e) {}
           }
 
-          // 2. Phân tích vùng oval khuôn mặt trung tâm (x: 24%..76%, y: 18%..78%)
           const x0 = Math.floor(W * 0.24), x1 = Math.floor(W * 0.76);
           const y0 = Math.floor(H * 0.18), y1 = Math.floor(H * 0.78);
           const imgData = ctx.getImageData(0, 0, W, H).data;
 
           let totalPixels = 0, skinPixels = 0;
           let sumLuma = 0, sumEdge = 0, sumMicroTexture = 0;
-          let upperEyeContrast = 0, lowerLipRedness = 0;
-          let skinMinX = W, skinMaxX = 0, skinMidWidth = 0, skinJawWidth = 0;
+          let upperEyeContrast = 0, browEdgeSum = 0, browPixels = 0;
+          let lowerLipRedness = 0, lipPixels = 0;
+          let cheekRednessSum = 0, cheekLumaSum = 0, cheekPixels = 0;
+          let chinLumaSum = 0, chinPixels = 0;
+          let skinMidWidth = 0, skinJawWidth = 0;
 
           const getLuma = (x, y) => {
             const idx = (y * W + x) * 4;
@@ -1205,7 +1212,6 @@
               const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
               const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
 
-              // Mô hình nhận diện sắc tố da người (mọi tông da sáng/ngăm)
               const isSkin = (
                 r > 55 && g > 35 && b > 20 &&
                 r > g && r > b &&
@@ -1221,25 +1227,45 @@
                 rowSkinCount++;
                 if (x < rowSkinLeft) rowSkinLeft = x;
                 if (x > rowSkinRight) rowSkinRight = x;
-                if (x < skinMinX) skinMinX = x;
-                if (x > skinMaxX) skinMaxX = x;
               }
 
-              // Đo độ tương phản đường nét ngũ quan (mắt, lông mày, mũi, môi)
               const dx = Math.abs(luma - getLuma(x - 1, y));
               const dy = Math.abs(luma - getLuma(x, y - 1));
               const edge = dx + dy;
               sumEdge += edge;
 
-              // Vùng mắt & chân mày (y từ 34% đến 48%)
-              if (y >= H * 0.34 && y <= H * 0.48) upperEyeContrast += dy;
-              // Vùng má & trán đo độ mịn / nếp nhăn (micro-texture)
-              if ((y >= H * 0.24 && y <= H * 0.33) || (y >= H * 0.50 && y <= H * 0.60)) {
-                if (isSkin) sumMicroTexture += edge;
+              // Vùng chân mày (y: 30%..38%)
+              if (y >= H * 0.30 && y <= H * 0.38 && x >= W * 0.30 && x <= W * 0.70) {
+                browEdgeSum += edge;
+                browPixels++;
               }
-              // Vùng môi đo sắc hồng tự nhiên (y từ 61% đến 70%, x giữa)
-              if (y >= H * 0.61 && y <= H * 0.70 && x >= W * 0.40 && x <= W * 0.60) {
+
+              // Vùng mắt (y: 36%..48%)
+              if (y >= H * 0.36 && y <= H * 0.48) upperEyeContrast += dy;
+
+              // Vùng má chuẩn (y: 50%..58%) để lấy màu da gốc & độ sáng chuẩn
+              if (y >= H * 0.50 && y <= H * 0.58 && x >= W * 0.32 && x <= W * 0.68 && isSkin) {
+                cheekRednessSum += (r - (g + b) * 0.5);
+                cheekLumaSum += luma;
+                cheekPixels++;
+                sumMicroTexture += edge;
+              }
+
+              // Vùng trán đo độ mịn da
+              if (y >= H * 0.24 && y <= H * 0.31 && isSkin) {
+                sumMicroTexture += edge;
+              }
+
+              // Vùng môi (y: 61%..69%, x: 41%..59%)
+              if (y >= H * 0.61 && y <= H * 0.69 && x >= W * 0.41 && x <= W * 0.59) {
                 lowerLipRedness += (r - (g + b) * 0.5);
+                lipPixels++;
+              }
+
+              // Vùng cằm & ria mép (y: 68%..76%, x: 37%..63%)
+              if (y >= H * 0.68 && y <= H * 0.76 && x >= W * 0.37 && x <= W * 0.63) {
+                chinLumaSum += luma;
+                chinPixels++;
               }
             }
             if (rowSkinCount > 8) {
@@ -1266,7 +1292,7 @@
             });
           }
 
-          // 3. Tạo Perceptual Hash (dHash 64-bit) để khóa cùng 1 khuôn mặt không bị nhảy tuổi/giới tính
+          // Perceptual Hash (dHash 64-bit)
           const hc = document.createElement('canvas');
           hc.width = 9; hc.height = 8;
           const hctx = hc.getContext('2d');
@@ -1283,18 +1309,30 @@
             }
           }
 
-          // 4. Ước lượng độ tuổi & giới tính từ chỉ số sinh trắc học
-          const texturePerSkin = skinPixels > 0 ? (sumMicroTexture / skinPixels) : 8;
-          const jawToMidRatio = skinMidWidth > 0 ? (skinJawWidth / skinMidWidth) : 0.78;
+          // 1. Ước lượng tuổi (18 - 48)
+          const texturePerSkin = skinPixels > 0 ? (sumMicroTexture / skinPixels) : 7.5;
           const eyeLineDensity = upperEyeContrast / totalPixels;
+          const rawAge = 18 + Math.round((texturePerSkin - 5.2) * 1.7 + (eyeLineDensity - 3.5) * 0.9);
+          const estimatedAge = Math.max(18, Math.min(48, rawAge));
 
-          // Độ tuổi ước lượng (18 - 46) dựa vào độ mịn bề mặt da & mật độ nếp gấp vùng mắt
-          let rawAge = 18 + Math.round((texturePerSkin - 4.2) * 1.65 + (eyeLineDensity - 3.0) * 1.1);
-          const estimatedAge = Math.max(18, Math.min(46, rawAge));
+          // 2. Ước lượng giới tính cân bằng quanh mốc 0 (dương = Nữ, âm = Nam)
+          const avgLipRed = lipPixels > 0 ? (lowerLipRedness / lipPixels) : 25;
+          const avgCheekRed = cheekPixels > 0 ? (cheekRednessSum / cheekPixels) : 22;
+          const lipExcessRed = avgLipRed - avgCheekRed; // Nam thường 0..9, Nữ thường 11..30
 
-          // Giới tính ước lượng dựa vào tỷ lệ cằm/gò má + độ mịn da + sắc môi
-          const feminineScore = (lowerLipRedness / (totalPixels * 0.04)) * 0.45 + (1 - jawToMidRatio) * 35 - texturePerSkin * 0.4;
-          const estimatedGender = feminineScore >= 11.5 ? 'Nữ' : 'Nam';
+          const jawToMidRatio = skinMidWidth > 0 ? (skinJawWidth / skinMidWidth) : 0.84;
+          const avgCheekLuma = cheekPixels > 0 ? (cheekLumaSum / cheekPixels) : avgLuma;
+          const avgChinLuma = chinPixels > 0 ? (chinLumaSum / chinPixels) : avgCheekLuma;
+          const chinToCheekLuma = avgCheekLuma > 0 ? (avgChinLuma / avgCheekLuma) : 0.96;
+          const browDensity = browPixels > 0 ? (browEdgeSum / browPixels) : 14;
+
+          const genderScore =
+            (lipExcessRed - 10.0) * 0.70 +
+            (0.83 - jawToMidRatio) * 30.0 +
+            (chinToCheekLuma - 0.96) * 45.0 +
+            (14.0 - browDensity) * 0.35;
+
+          const estimatedGender = genderScore >= 0.5 ? 'Nữ' : 'Nam';
 
           resolve({
             valid: true,
@@ -1325,7 +1363,6 @@
       camStatus.textContent = 'Đang quét định vị ngũ quan...';
       playTone(432, 0.8); buzz(35);
 
-      // Bước 1: Xác thực khuôn mặt thật trước khi luận giải
       const faceCheck = await verifyAndAnalyzeFace(imgData);
       if (!faceCheck.valid) {
         cameraBox.classList.remove('scanning');
@@ -1341,15 +1378,14 @@
       previewImg.src = imgData; previewImg.style.display = 'block';
       video.style.display = 'none'; resumeCamBtn.style.display = 'flex';
 
-      // Kiểm tra xem có phải cùng 1 người vừa quét trước đó không để giữ nhất quán
-      const faceCache = JSON.parse(sessionStorage.getItem('tc_face_cache') || '[]');
+      const faceCache = JSON.parse(sessionStorage.getItem('tc_face_cache_v2') || '[]');
       const matchedPerson = faceCache.find(item => hammingDistance(item.dHash, faceCheck.dHash) <= 12);
 
-      // Nếu user đã nhập năm sinh trong Hồ sơ Cá Nhân thì ưu tiên tuổi thật
       const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}');
       const profileAge = (prof.year && Number(prof.year) >= 1950 && Number(prof.year) <= 2016)
         ? (new Date().getFullYear() - Number(prof.year))
         : null;
+      const profileGender = (prof.gender === 'Nam' || prof.gender === 'Nữ') ? prof.gender : null;
 
       try {
         const apiKey = localStorage.getItem('gemini_api_key')?.trim();
@@ -1365,20 +1401,20 @@
             if (fromLiveCam) startCamera();
             return;
           }
-          if (profileAge && data.genderAge) {
-            const gPart = data.genderAge.includes('Nam') ? 'Nam' : 'Nữ';
-            data.genderAge = `${gPart} • ${profileAge} tuổi`;
+          if (data.genderAge) {
+            const detectedG = profileGender || (data.genderAge.includes('Nam') ? 'Nam' : 'Nữ');
+            if (profileAge) data.genderAge = `${detectedG} • ${profileAge} tuổi`;
+            else if (profileGender) data.genderAge = data.genderAge.replace(/^(Nam|Nữ)/, profileGender);
           }
         } else {
-          await new Promise(r => setTimeout(r, 1300));
-          data = buildFallbackReading(faceCheck, matchedPerson, profileAge);
+          await new Promise(r => setTimeout(r, 1200));
+          data = buildFallbackReading(faceCheck, matchedPerson, profileAge, profileGender);
         }
 
-        // Lưu cache khuôn mặt phiên hiện tại
         if (!matchedPerson) {
           faceCache.unshift({ dHash: faceCheck.dHash, reading: data });
           if (faceCache.length > 10) faceCache.pop();
-          sessionStorage.setItem('tc_face_cache', JSON.stringify(faceCache));
+          sessionStorage.setItem('tc_face_cache_v2', JSON.stringify(faceCache));
         }
 
         currentReading = { ...data, image: imgData, timestamp: Date.now() };
@@ -1386,7 +1422,7 @@
         autoSaveToArchive(currentReading);
         playTone(648, 0.9);
       } catch (err) {
-        const fallback = { ...buildFallbackReading(faceCheck, matchedPerson, profileAge), image: imgData, timestamp: Date.now() };
+        const fallback = { ...buildFallbackReading(faceCheck, matchedPerson, profileAge, profileGender), image: imgData, timestamp: Date.now() };
         currentReading = fallback; renderSingleResult(fallback, false); autoSaveToArchive(fallback);
       } finally {
         cameraBox.classList.remove('scanning'); scanBtn.disabled = false;
@@ -1398,7 +1434,7 @@
       const base64 = dataUrl.split(',')[1];
       const prompt = `Bạn là bậc thầy nhân tướng học phương Đông. Quan sát ảnh:
 - Nếu ảnh KHÔNG có khuôn mặt người rõ ràng (ví dụ tường, đồ vật, phong cảnh, tối đen), trả về JSON: {"hasFace":false,"error":"Không phát hiện khuôn mặt rõ nét trong ảnh!"}
-- Nếu CÓ khuôn mặt người, quan sát kỹ cấu trúc xương mặt, làn da, vùng mắt để đoán chính xác giới tính và độ tuổi thật, rồi trả về JSON tiếng Việt (không markdown):
+- Nếu CÓ khuôn mặt người, quan sát kỹ cấu trúc xương hàm, chân mày, làn da, vùng mắt để đoán chính xác giới tính (Nam hay Nữ) và độ tuổi thật, rồi trả về JSON tiếng Việt (không markdown):
 {"hasFace":true,"title":"Danh xưng cốt cách 5-7 chữ","genderAge":"Nam hoặc Nữ • Khoảng XX tuổi","element":"Ngũ hành bản mệnh","features":"Phân tích ngũ quan (3 câu)","lifePath":"Đường đời, công danh (3 câu)","loveDestiny":"Cung Phu Thê & duyên số (3 câu)","idealPartner":"Người phù hợp nhất (2 câu)","whenWhere":"Thời điểm & nơi gặp định mệnh (2 câu)","secretOmen":"Chữ cái đầu tên người định mệnh kèm dự báo 30 ngày tới (2 câu)","advice":"Lời phán cải vận (2 câu)"}`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1409,24 +1445,22 @@
       return JSON.parse(json.candidates[0].content.parts[0].text);
     }
 
-    function buildFallbackReading(faceCheck, matchedPerson, profileAge) {
+    function buildFallbackReading(faceCheck, matchedPerson, profileAge, profileGender) {
       if (matchedPerson && matchedPerson.reading) {
         const cloned = { ...matchedPerson.reading };
-        if (profileAge) {
-          const gPart = cloned.genderAge.includes('Nam') ? 'Nam' : 'Nữ';
-          cloned.genderAge = `${gPart} • ${profileAge} tuổi`;
-        }
+        const gPart = profileGender || (cloned.genderAge.includes('Nam') ? 'Nam' : 'Nữ');
+        if (profileAge) cloned.genderAge = `${gPart} • ${profileAge} tuổi`;
+        else cloned.genderAge = cloned.genderAge.replace(/^(Nam|Nữ)/, gPart);
         return cloned;
       }
 
-      // Chuyển dHash thành chỉ số ổn định cho từng người
       let h = 0;
       for (let i = 0; i < faceCheck.dHash.length; i++) {
         h = ((h << 5) - h + faceCheck.dHash.charCodeAt(i)) | 0;
       }
       const idx = Math.abs(h);
       const finalAge = profileAge || faceCheck.estimatedAge;
-      const finalGender = faceCheck.estimatedGender;
+      const finalGender = profileGender || faceCheck.estimatedGender;
       const initials = ['H', 'M', 'T', 'A', 'N', 'K', 'L', 'D'];
       const initChar = initials[idx % initials.length];
 
@@ -1492,7 +1526,6 @@
       document.getElementById('resSecret').textContent = data.secretOmen;
       document.getElementById('resAdvice').textContent = data.advice;
 
-      // Gắn sản phẩm hợp mệnh chính + danh sách toàn bộ sản phẩm
       const pIdx = (typeof data.productIdx === 'number' ? data.productIdx : 0) % DANH_SACH_SAN_PHAM.length;
       currentFeaturedProduct = DANH_SACH_SAN_PHAM[pIdx] || DANH_SACH_SAN_PHAM[0];
       if (currentFeaturedProduct) {
@@ -1582,7 +1615,7 @@
       window.open(sp.link, '_blank', 'noopener');
     });
 
-    // ================= ĐÔI & NHÓM (CAMERA + 3 LƯỢT THỬ) =================
+    // ================= ĐÔI & NHÓM =================
     const coupleVideo = document.getElementById('coupleVideo');
     const coupleJointPreview = document.getElementById('coupleJointPreview');
     const retakeCoupleCamBtn = document.getElementById('retakeCoupleCamBtn');
@@ -1971,8 +2004,10 @@
       document.getElementById('profileDisplayName').textContent = prof.name || 'Thí Chủ Hữu Duyên';
       document.getElementById('profNameInput').value = prof.name || '';
       document.getElementById('profYearInput').value = prof.year || '';
+      document.getElementById('profGenderInput').value = prof.gender || 'auto';
       const zodiac = getZodiacAnimal(Number(prof.year));
-      document.getElementById('profileZodiacLine').textContent = zodiac ? `🌟 ${prof.year} • ${zodiac}` : 'Nhập năm sinh để xem bản mệnh & khóa tuổi chuẩn';
+      const gTag = (prof.gender === 'Nam' || prof.gender === 'Nữ') ? `${prof.gender} • ` : '';
+      document.getElementById('profileZodiacLine').textContent = zodiac ? `🌟 ${gTag}${prof.year} • ${zodiac}` : 'Nhập năm sinh để xem bản mệnh & khóa tuổi chuẩn';
 
       if (prof.avatar) {
         const avImg = document.getElementById('profileAvatarImg'); avImg.src = prof.avatar; avImg.style.display = 'block';
@@ -2014,6 +2049,7 @@
       const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}');
       prof.name = document.getElementById('profNameInput').value.trim();
       prof.year = document.getElementById('profYearInput').value.trim();
+      prof.gender = document.getElementById('profGenderInput').value;
       localStorage.setItem('tc_profile', JSON.stringify(prof)); renderProfileUI();
       showToast('✨ Đã lưu hồ sơ cá nhân!');
     });
