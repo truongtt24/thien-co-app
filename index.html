@@ -242,6 +242,25 @@
       white-space: nowrap; cursor: pointer;
     }
 
+    .product-list-wrap { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .product-item-card {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--gold-dim);
+      border-radius: 13px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .product-item-info { flex: 1; min-width: 0; }
+    .product-item-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+    .product-tag {
+      background: rgba(230, 193, 92, 0.18); color: var(--gold-light);
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    }
+    .product-price { font-size: 11.5px; font-weight: 700; color: #f472b6; }
+    .product-name { font-size: 13.5px; font-weight: 700; color: var(--gold); line-height: 1.3; }
+    .product-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+    .product-buy-btn {
+      background: linear-gradient(135deg, #e6c15c, #cfa336); color: #161002; text-decoration: none;
+      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+
     .action-grid-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
     .btn-violet {
       background: linear-gradient(135deg, #7c4dff, #512da8); color: #fff; border: none;
@@ -507,12 +526,20 @@
           <p id="resAdvice"></p>
         </div>
 
+        <!-- VẬT PHẨM HỢP MỆNH CHÍNH -->
         <div class="card charm-box">
           <div>
+            <span class="product-tag" id="charmTag" style="display:inline-block;margin-bottom:4px;">🔥 Vật phẩm hợp mệnh</span>
             <h3 style="margin-bottom:3px;">📿 <span id="charmTitle">Vòng Trầm Hương Phối Đá Thạch Anh Hồng</span></h3>
             <p style="font-size:12px;color:var(--text-muted);" id="charmDesc">Tụ vượng khí, xua tan vận xui và khai thông cung Phu Thê.</p>
           </div>
           <button type="button" id="charmLinkBtn" class="charm-cta" data-i18n="btnCharm">Xin Vía →</button>
+        </div>
+
+        <!-- DANH SÁCH NHIỀU SẢN PHẨM CÓ TÊN & LINK RIÊNG -->
+        <div class="card">
+          <h3>🛍️ <span data-i18n="secProductList">Vật Phẩm Trợ Duyên & Cải Vận Gợi Ý</span></h3>
+          <div class="product-list-wrap" id="productListContainer"></div>
         </div>
 
         <div class="action-grid-3">
@@ -782,7 +809,7 @@
       <p id="charmModalBlessing" style="font-size:13.5px;color:#f3ede0;line-height:1.55;margin-bottom:14px;"></p>
       <div class="card" style="text-align:left;border-color:var(--gold);margin-bottom:14px;">
         <h3 id="charmModalItemName">📿 Vòng Trầm Hương Phối Đá Thạch Anh Hồng</h3>
-        <p style="font-size:12.5px;color:var(--text-muted);">Vật phẩm gợi ý hợp với ngũ hành lá số hiện tại giúp tăng năng lượng thu hút nhân duyên lành.</p>
+        <p id="charmModalItemDesc" style="font-size:12.5px;color:var(--text-muted);">Vật phẩm gợi ý hợp với ngũ hành lá số hiện tại giúp tăng năng lượng thu hút nhân duyên lành.</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" class="btn-gold" id="openAffiliateBtn">🛍️ Thỉnh Vật Phẩm Hợp Mệnh Ngay</button>
@@ -862,10 +889,40 @@
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH CỦA BẠN (SỬA LINK SẢN PHẨM & TÊN FILE QR Ở ĐÂY CHO MỌI KHÁCH)
+    // 1. DANH SÁCH SẢN PHẨM CỦA BẠN (THÊM NHIỀU TÊN SẢN PHẨM & LINK TẠI ĐÂY)
     // =========================================================================
-    const LINK_SAN_PHAM_CUA_BAN = "https://shopee.vn/"; // <-- Dán link Affiliate Shopee / TikTok Shop của bạn vào đây
-    const FILE_ANH_QR_MOMO = "qr.jpg";                 // <-- Đặt file ảnh QR MoMo tên là qr.jpg cùng thư mục với index.html
+    const DANH_SACH_SAN_PHAM = [
+      {
+        ten: "Vòng Bình An",
+        moTa: "Bình an, may mắn, xua tan vận xui và khai thông cung Phu Thê.",
+        gia: "29.000đ",
+        tag: "🔥 Bán chạy",
+        link: "https://www.tiktok.com/view/product/1733077431206774640?_d=eib3922262jiig&_svg=1&chain_key=%7B%22t%22%3A1%2C%22k%22%3A%22000000000000000007714739183880963892%22%2C%22sc%22%3A%22copy%22%7D&checksum=7217d7d7cee7baf6f7571e837de82373de0a452ded036f205b36e43fe5320759&crm_scenario=cGRwX3NoYXJlXzc3MDUxOTc3NjQyNDI5MTYzNzA%3D&crm_type=share&ec_search_share_params=%7B%22product_id%22%3A%221733077431206774640%22%2C%22req_id%22%3A%22039D15DD-4793-4625-8867-8EFA2EDE992B%22%2C%22group_id%22%3A%221733077431206774640%22%2C%22token_type%22%3A%22product_card%22%2C%22enter_from%22%3A%22personal_homepage%22%2C%22share_material_id%22%3A%221733077431206774640%22%2C%22share_material%22%3A%22product_card%22%7D&encode_params=MIIBUwQMQEqjBRQsS9_XQoCHBIIBL3b2r5yqRofg7Y-XAbg_k1rYaQhxIsaaToFEIbfh60F9QO7SguRFoqSHp4Ko3xxe-VEwcsu3OUsuALkRwAOaMw5AxQzLSHKGyNSggxlOU0nZiuB41G2y8gPBoyr0PzWEgYCC2571PcyzMKYx6QTiMlo7bgZ_3AeE4KtMwp1ZAkMUiBqEjPAiha-bvCrLJNlf1qkzDuJBTSUcbpty100b7IJgEqu6iBjbYBM_gUOHwm--JGekCr-_uPKBV2xWFI6syGyYYU8U9EUcFnQl1WqPx4YrExFVCZJmpORR-GkdWYQ9NSB4gnOLFsVbgDohnMrFIQC7SJVu4b_z1AtnOX4CD17tkw1TZDP4zeJnQi6kmVE7tZh5UHkczkg8fNGjjPHnPxC82DiALOEqKUMj-2IykQQQkVJ3kp58Re87tbpIYSbBtg%3D%3D&og_info=%7B%22title%22%3A%22%5BV%C3%B2ng+tay%2C+ch%C3%A2n%5D+B%C3%ACnh+an%2C+may+m%E1%BA%AFn%2C+v%C3%B2ng+ch%E1%BB%89+%C4%91%E1%BB%8F%2C+ng%C5%A9+s%E1%BA%AFc+mix+chu%C3%B4ng+k%C3%AAu%2C+mix+charm+%28%C4%91%C3%A3+thanh+t%E1%BA%A9y%2C+xin+l%E1%BB%99c%29%2C+Plink+Gems.%22%2C%22image%22%3A%22https%3A%5C%2F%5C%2Fp16-oec-sg.ibyteimg.com%5C%2Ftos-alisg-i-aphluv4xwc-sg%5C%2F77eda259c271417a8be7dae3d81d1f80~tplv-aphluv4xwc-resize-webp%3A260%3A260.webp%3Fdr%3D15582%26t%3D555f072d%26ps%3D933b5bde%26shp%3D7745054a%26shcp%3D9b759fb9%26idc%3Dmy%26from%3D2001012042%22%7D&panel_source_v2=share_panel&sec_user_id=MS4wLjABAAAAONfGVxMXsSpZefJsJH3EH4Hn5UM8E7kNazLGiWsiFt-hNexofMb9o1QdY5jgfKYl&share_app_id=1180&share_enter_from=&share_link_id=070AE100-785A-4E71-A90B-A224F976EA17&share_region=VN&social_share_type=15&timestamp=1796227698&trackParams=%7B%22enable_shop_tab_popup%22%3A1%2C%22device_id%22%3A%227461593867898668550%22%2C%22enter_from_info%22%3A%22product_share_outside%22%2C%22source_page_type%22%3A%22product_share%22%2C%22traffic_source_list%22%3A%5B3%5D%2C%22traffic_source%22%3A3%7D&tt_from=copy&u_code=F6DIHMC8%3AJLE50&ug_btm=b8727%2Cb6661&unique_id=fl.cheo954&user_id=7705197764242916370&utm_campaign=client_share&utm_medium=ios&utm_source=copy"
+      },
+      {
+        ten: "Vòng Gieo Duyên",
+        moTa: "Trợ duyên lành, giữ lửa tình cảm và tăng sức hút cá nhân.",
+        gia: "19.000đ",
+        tag: "💘 Trợ duyên",
+        link: "https://www.tiktok.com/view/product/1733669526183904675?_d=eib3922262jiig&_svg=1&chain_key=%7B%22t%22%3A1%2C%22k%22%3A%22000000000000000007714739705347245832%22%2C%22sc%22%3A%22copy%22%7D&checksum=d461f942b9437eb2a47142dc1efbf6cb0891a78826500b19c040c6ae649bf0ef&crm_scenario=cGRwX3NoYXJlXzc3MDUxOTc3NjQyNDI5MTYzNzA%3D&crm_type=share&ec_search_share_params=%7B%22product_id%22%3A%221733669526183904675%22%2C%22req_id%22%3A%2270A266DE-CF76-4ADB-BF73-55FFF981D796%22%2C%22group_id%22%3A%221733669526183904675%22%2C%22token_type%22%3A%22product_card%22%2C%22enter_from%22%3A%22personal_homepage%22%2C%22share_material_id%22%3A%221733669526183904675%22%2C%22share_material%22%3A%22product_card%22%7D&encode_params=MIIBUwQMp3z_OCs_h7lBIV30BIIBL1acID9MxBUGzMDPJbsNEfOt4AVj8amqxu_nFGrRuYL7sDxDylwGAZY-8AbQCWAkVY4EH4O8r9ukLdL3qX9T-P2_SePYP6YtLH-SH9W6vOzlqSJDU3iV-jQ0-oGkO9n1IbEy85iEB4sWV-yU7ppGBDWIdiuQD7AUWCmR_ZfU8ypsgTd6xF0fA6h3GtNN7sFvERwF3Sc1FdfDVR-57fM_aelh7UMpVp4jvZzalRAWTazLt2gb5GlOl9VJcHDTTPvr0PR7D7aJcl2Z5qGd7aGIs4fxmmfIPDGfeWg4xmnQ14na6eZP1_cJ_ahaHklfMBLmYRv5erwGY3zRk3_cW6sHid1Lf984KYtxoJw-ZyLhKeD3NOlJ-ZTJSy2I1BPKT9qwo5A46VWQzXRVaugnM_n4nQQQoUWbcek9OMF4UpDote8eeA%3D%3D&og_info=%7B%22title%22%3A%22%5BGIEO+DUY%C3%8AN%5D+V%C3%B2ng+tay+ph%E1%BB%91i+charm%2C+may+m%E1%BA%AFn%2C+b%C3%ACnh+an%2C+t%C3%A0i+l%E1%BB%99c%2C+c%C3%B4ng+vi%E1%BB%87c%2C+t%C3%ACnh+duy%C3%AAn...+%5B015%5D%22%2C%22image%22%3A%22https%3A%5C%2F%5C%2Fp16-oec-sg.ibyteimg.com%5C%2Ftos-alisg-i-aphluv4xwc-sg%5C%2F8991d4117eb24e91a355036443329782~tplv-aphluv4xwc-resize-webp%3A260%3A260.webp%3Fdr%3D15582%26t%3D555f072d%26ps%3D933b5bde%26shp%3D7745054a%26shcp%3D9b759fb9%26idc%3Dmy%26from%3D2001012042%22%7D&panel_source_v2=share_panel&sec_user_id=MS4wLjABAAAAONfGVxMXsSpZefJsJH3EH4Hn5UM8E7kNazLGiWsiFt-hNexofMb9o1QdY5jgfKYl&share_app_id=1180&share_enter_from=&share_link_id=9D63E832-58DE-43C8-93B8-4E174B2718AD&share_region=VN&social_share_type=15&timestamp=1796227822&trackParams=%7B%22enable_shop_tab_popup%22%3A1%2C%22device_id%22%3A%227461593867898668550%22%2C%22enter_from_info%22%3A%22product_share_outside%22%2C%22source_page_type%22%3A%22product_share%22%2C%22traffic_source_list%22%3A%5B3%5D%2C%22traffic_source%22%3A3%7D&tt_from=copy&u_code=F6DIHMC8%3AJLE50&ug_btm=b8727%2Cb6661&unique_id=fl.cheo954&user_id=7705197764242916370&utm_campaign=client_share&utm_medium=ios&utm_source=copy"
+      },
+      {
+        ten: "Vòng tay phong thủy",
+        moTa: "Hóa giải vận hạn, bình an tâm trí và kích tài lộc công danh.",
+        gia: "78.000đ",
+        tag: "👑 Hộ mệnh",
+        link: "https://www.tiktok.com/view/product/1737677706303211074?_d=eib3922262jiig&_svg=1&chain_key=%7B%22t%22%3A1%2C%22k%22%3A%22000000000000000007714740258802288391%22%2C%22sc%22%3A%22copy%22%7D&checksum=f17dc00711d33a12ed5093e214e839340eb294f32fb790e28637ce434280bba5&crm_scenario=cGRwX3NoYXJlXzc3MDUxOTc3NjQyNDI5MTYzNzA%3D&crm_type=share&ec_search_share_params=%7B%22product_id%22%3A%221737677706303211074%22%2C%22req_id%22%3A%225700EAA2-F259-424E-A8E3-66732B518D34%22%2C%22group_id%22%3A%221737677706303211074%22%2C%22token_type%22%3A%22product_card%22%2C%22enter_from%22%3A%22personal_homepage%22%2C%22share_material_id%22%3A%221737677706303211074%22%2C%22share_material%22%3A%22product_card%22%7D&encode_params=MIIBUwQMUixr_W6kixH2wlsmBIIBL_oY1iD3I79MpsxcBuGXasb-x05DzCU2a5Bqyvinn3ateiArWplNpvZ-z9IAkg5mrbSwD1JD_RCydN7zG0EWAWeDaDQh1-7skNp4Vf7yFu6kJ_nhTZotSxQp5-wW6zKqFRrtpyutEZ7Ez3kn1yiUncCbNf0HWKiStsb4RLOE2rZjSgNyFtO8fNdxXC8REjH8RaS1wRH3yaTyOVZQgQLAaHIkEYcxAEVH3Az2XxKtho2H6qwCJTebF88wW6okKTsuCGXBRHKWknet_Cx_tt_wsG-L-TiWSMU8HGvX3qmoZdhPq6unQ0t7FBDIE7f5fw8rIimmia-TIaeD0j4KxaruRcD-T3qaKbQENZ3WfK8YTNDj00dUELoXob77Jg_O34IZy-AnqAaXZZ2yL2kl22rGRAQQ4M2vK8eQd5kTNIj7xjYv8g%3D%3D&og_info=%7B%22title%22%3A%22V%C3%B2ng+Tay+Phong+Thu%E1%BB%B7+Ch%E1%BB%89+Ng%C5%A9+S%E1%BA%AFc+Th%E1%BB%95+C%E1%BA%A9m+Mix+%C4%90%C3%A1+Th%E1%BA%A1ch+Anh+Ng%C5%A9+H%C3%A0nh+%E2%80%93+Lam+T%E1%BB%8Bnh+Vi%C3%AAn%22%2C%22image%22%3A%22https%3A%5C%2F%5C%2Fp16-oec-sg.ibyteimg.com%5C%2Ftos-alisg-i-aphluv4xwc-sg%5C%2F0039f20582024fb0a31810b6694da0c7~tplv-aphluv4xwc-resize-webp%3A260%3A260.webp%3Fdr%3D15582%26t%3D555f072d%26ps%3D933b5bde%26shp%3D7745054a%26shcp%3D9b759fb9%26idc%3Dmy%26from%3D2001012042%22%7D&panel_source_v2=share_panel&sec_user_id=MS4wLjABAAAAONfGVxMXsSpZefJsJH3EH4Hn5UM8E7kNazLGiWsiFt-hNexofMb9o1QdY5jgfKYl&share_app_id=1180&share_enter_from=&share_link_id=20F9ABB2-47BF-4791-9F0E-322DE7E73948&share_region=VN&social_share_type=15&timestamp=1796227949&trackParams=%7B%22enable_shop_tab_popup%22%3A1%2C%22device_id%22%3A%227461593867898668550%22%2C%22enter_from_info%22%3A%22product_share_outside%22%2C%22source_page_type%22%3A%22product_share%22%2C%22traffic_source_list%22%3A%5B3%5D%2C%22traffic_source%22%3A3%7D&tt_from=copy&u_code=F6DIHMC8%3AJLE50&ug_btm=b8727%2Cb6661&unique_id=fl.cheo954&user_id=7705197764242916370&utm_campaign=client_share&utm_medium=ios&utm_source=copy"
+      },
+       {
+        ten: "Vòng tay đôi nhân duyên",
+        moTa: "Mang nhân duyên, giữ lửa tình yêu.",
+        gia: "78.000đ",
+        tag: "👑 Hộ mệnh",
+        link: "https://vt.tiktok.com/ZS95FEnnXR5AR-JMuHK/"
+      }
+    ];
+
+    const FILE_ANH_QR_MOMO = "qr.jpg"; // Đặt file ảnh QR MoMo tên qr.jpg cùng thư mục với index.html
 
     // ================= STATE =================
     const MAX_FREE_TRIALS = 3;
@@ -877,6 +934,7 @@
 
     let stream = null, facingMode = 'user', isStaticPreview = false;
     let currentImageBase64 = null, currentReading = null, lastStoryBlob = null;
+    let currentFeaturedProduct = DANH_SACH_SAN_PHAM[0];
 
     let coupleMode = 'cam', coupleStream = null, coupleFacing = 'user';
     let coupleJointPhoto = null, couplePhoto1 = null, couplePhoto2 = null;
@@ -903,6 +961,7 @@
         unlockHint: 'Gửi link ứng dụng qua Zalo/Messenger cho 1 người bạn để mở khóa',
         btnUnlock: '📤 Gửi Cho Bạn Bè Để Mở Khóa',
         secAdvice: 'Lời Phán Cải Vận', btnCharm: 'Xin Vía →',
+        secProductList: 'Vật Phẩm Trợ Duyên & Cải Vận Gợi Ý',
         btnConsultLaso: 'Hỏi Thầy Lá Số Này', btnSaveArchive: 'Lưu Vào Hồ Sơ',
         btnExport916: 'Xuất Ảnh Story 9:16 + Mã QR',
         subCouple: '💑 Tướng Phu Thê (Đôi)', subGroup: '👯 Hội Bạn Thân (Nhóm)',
@@ -927,6 +986,7 @@
         unlockHint: 'Send this link via Zalo/Messenger to 1 friend to unlock',
         btnUnlock: '📤 Send to a Friend to Unlock',
         secAdvice: 'Fortune Enhancement Advice', btnCharm: 'Get Blessing →',
+        secProductList: 'Recommended Lucky Charms & Items',
         btnConsultLaso: 'Ask Master About This', btnSaveArchive: 'Save to Profile',
         btnExport916: 'Export 9:16 Story Card + QR',
         subCouple: '💑 Couple Match (2 People)', subGroup: '👯 Squad Roles (Group)',
@@ -985,7 +1045,7 @@
       const box = document.getElementById('toastBox');
       box.textContent = msg;
       box.classList.add('show');
-      setTimeout(() => box.classList.remove('show'), 2900);
+      setTimeout(() => box.classList.remove('show'), 3200);
     }
 
     const banterVi = [
@@ -1034,7 +1094,7 @@
 
     document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
-    // ================= CAMERA & SINGLE SCAN =================
+    // ================= CAMERA & BIOMETRIC FACE VERIFICATION =================
     const video = document.getElementById('video');
     const previewImg = document.getElementById('previewImg');
     const cameraBox = document.getElementById('cameraBox');
@@ -1094,29 +1154,239 @@
       return canvas.toDataURL('image/jpeg', 0.86);
     }
 
+    // Kiểm tra khuôn mặt thật + phân tích sinh trắc tuổi & giới tính
+    function verifyAndAnalyzeFace(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = async () => {
+          const W = 160, H = 200;
+          const c = document.createElement('canvas');
+          c.width = W; c.height = H;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, W, H);
+
+          // 1. Kiểm tra bằng FaceDetector gốc của trình duyệt (nếu hỗ trợ)
+          let nativeFaceCount = null;
+          if ('FaceDetector' in window) {
+            try {
+              const detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
+              const faces = await detector.detect(c);
+              nativeFaceCount = faces.length;
+              if (nativeFaceCount === 0) {
+                return resolve({
+                  valid: false,
+                  reason: '⚠️ Không phát hiện khuôn mặt trong khung! Hãy đưa mặt vào giữa vòng Tam Đình.'
+                });
+              }
+            } catch (e) {}
+          }
+
+          // 2. Phân tích vùng oval khuôn mặt trung tâm (x: 24%..76%, y: 18%..78%)
+          const x0 = Math.floor(W * 0.24), x1 = Math.floor(W * 0.76);
+          const y0 = Math.floor(H * 0.18), y1 = Math.floor(H * 0.78);
+          const imgData = ctx.getImageData(0, 0, W, H).data;
+
+          let totalPixels = 0, skinPixels = 0;
+          let sumLuma = 0, sumEdge = 0, sumMicroTexture = 0;
+          let upperEyeContrast = 0, lowerLipRedness = 0;
+          let skinMinX = W, skinMaxX = 0, skinMidWidth = 0, skinJawWidth = 0;
+
+          const getLuma = (x, y) => {
+            const idx = (y * W + x) * 4;
+            return 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+          };
+
+          for (let y = y0; y < y1; y++) {
+            let rowSkinLeft = W, rowSkinRight = 0, rowSkinCount = 0;
+            for (let x = x0; x < x1; x++) {
+              const idx = (y * W + x) * 4;
+              const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+              const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+
+              // Mô hình nhận diện sắc tố da người (mọi tông da sáng/ngăm)
+              const isSkin = (
+                r > 55 && g > 35 && b > 20 &&
+                r > g && r > b &&
+                Math.abs(r - g) > 10 &&
+                cb >= 76 && cb <= 129 &&
+                cr >= 132 && cr <= 176
+              );
+
+              totalPixels++;
+              sumLuma += luma;
+              if (isSkin) {
+                skinPixels++;
+                rowSkinCount++;
+                if (x < rowSkinLeft) rowSkinLeft = x;
+                if (x > rowSkinRight) rowSkinRight = x;
+                if (x < skinMinX) skinMinX = x;
+                if (x > skinMaxX) skinMaxX = x;
+              }
+
+              // Đo độ tương phản đường nét ngũ quan (mắt, lông mày, mũi, môi)
+              const dx = Math.abs(luma - getLuma(x - 1, y));
+              const dy = Math.abs(luma - getLuma(x, y - 1));
+              const edge = dx + dy;
+              sumEdge += edge;
+
+              // Vùng mắt & chân mày (y từ 34% đến 48%)
+              if (y >= H * 0.34 && y <= H * 0.48) upperEyeContrast += dy;
+              // Vùng má & trán đo độ mịn / nếp nhăn (micro-texture)
+              if ((y >= H * 0.24 && y <= H * 0.33) || (y >= H * 0.50 && y <= H * 0.60)) {
+                if (isSkin) sumMicroTexture += edge;
+              }
+              // Vùng môi đo sắc hồng tự nhiên (y từ 61% đến 70%, x giữa)
+              if (y >= H * 0.61 && y <= H * 0.70 && x >= W * 0.40 && x <= W * 0.60) {
+                lowerLipRedness += (r - (g + b) * 0.5);
+              }
+            }
+            if (rowSkinCount > 8) {
+              const rowW = rowSkinRight - rowSkinLeft;
+              if (y >= H * 0.44 && y <= H * 0.54) skinMidWidth = Math.max(skinMidWidth, rowW);
+              if (y >= H * 0.64 && y <= H * 0.73) skinJawWidth = Math.max(skinJawWidth, rowW);
+            }
+          }
+
+          const avgLuma = sumLuma / totalPixels;
+          const skinRatio = skinPixels / totalPixels;
+          const avgEdge = sumEdge / totalPixels;
+
+          if (avgLuma < 28) {
+            return resolve({ valid: false, reason: '⚠️ Camera quá tối! Hãy bật đèn hoặc hướng mặt ra nơi đủ ánh sáng.' });
+          }
+          if (avgLuma > 242) {
+            return resolve({ valid: false, reason: '⚠️ Ảnh bị lóa sáng! Hãy tránh ánh đèn chiếu thẳng vào camera.' });
+          }
+          if (nativeFaceCount === null && (skinRatio < 0.14 || avgEdge < 4.4)) {
+            return resolve({
+              valid: false,
+              reason: '⚠️ Không nhận diện được khuôn mặt! Vui lòng đưa khuôn mặt vào giữa khung Tam Đình.'
+            });
+          }
+
+          // 3. Tạo Perceptual Hash (dHash 64-bit) để khóa cùng 1 khuôn mặt không bị nhảy tuổi/giới tính
+          const hc = document.createElement('canvas');
+          hc.width = 9; hc.height = 8;
+          const hctx = hc.getContext('2d');
+          hctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, 9, 8);
+          const hData = hctx.getImageData(0, 0, 9, 8).data;
+          let dHash = '';
+          for (let r = 0; r < 8; r++) {
+            for (let col = 0; col < 8; col++) {
+              const i1 = (r * 9 + col) * 4;
+              const i2 = (r * 9 + col + 1) * 4;
+              const l1 = hData[i1] * 0.3 + hData[i1 + 1] * 0.59 + hData[i1 + 2] * 0.11;
+              const l2 = hData[i2] * 0.3 + hData[i2 + 1] * 0.59 + hData[i2 + 2] * 0.11;
+              dHash += l1 > l2 ? '1' : '0';
+            }
+          }
+
+          // 4. Ước lượng độ tuổi & giới tính từ chỉ số sinh trắc học
+          const texturePerSkin = skinPixels > 0 ? (sumMicroTexture / skinPixels) : 8;
+          const jawToMidRatio = skinMidWidth > 0 ? (skinJawWidth / skinMidWidth) : 0.78;
+          const eyeLineDensity = upperEyeContrast / totalPixels;
+
+          // Độ tuổi ước lượng (18 - 46) dựa vào độ mịn bề mặt da & mật độ nếp gấp vùng mắt
+          let rawAge = 18 + Math.round((texturePerSkin - 4.2) * 1.65 + (eyeLineDensity - 3.0) * 1.1);
+          const estimatedAge = Math.max(18, Math.min(46, rawAge));
+
+          // Giới tính ước lượng dựa vào tỷ lệ cằm/gò má + độ mịn da + sắc môi
+          const feminineScore = (lowerLipRedness / (totalPixels * 0.04)) * 0.45 + (1 - jawToMidRatio) * 35 - texturePerSkin * 0.4;
+          const estimatedGender = feminineScore >= 11.5 ? 'Nữ' : 'Nam';
+
+          resolve({
+            valid: true,
+            dHash,
+            estimatedAge,
+            estimatedGender
+          });
+        };
+        img.onerror = () => resolve({ valid: false, reason: '⚠️ Không đọc được ảnh, vui lòng thử lại!' });
+        img.src = dataUrl;
+      });
+    }
+
+    function hammingDistance(h1, h2) {
+      if (!h1 || !h2 || h1.length !== h2.length) return 999;
+      let dist = 0;
+      for (let i = 0; i < h1.length; i++) if (h1[i] !== h2[i]) dist++;
+      return dist;
+    }
+
     document.getElementById('scanBtn').addEventListener('click', async () => {
-      const imgData = (isStaticPreview && currentImageBase64) ? currentImageBase64 : captureFromVideo(video, facingMode === 'user');
+      const fromLiveCam = !(isStaticPreview && currentImageBase64);
+      const imgData = fromLiveCam ? captureFromVideo(video, facingMode === 'user') : currentImageBase64;
       if (!imgData || imgData.length < 150) { showToast('Đang bật camera, thử bấm lại nhé!'); startCamera(); return; }
+
+      const scanBtn = document.getElementById('scanBtn');
+      scanBtn.disabled = true; cameraBox.classList.add('scanning');
+      camStatus.textContent = 'Đang quét định vị ngũ quan...';
+      playTone(432, 0.8); buzz(35);
+
+      // Bước 1: Xác thực khuôn mặt thật trước khi luận giải
+      const faceCheck = await verifyAndAnalyzeFace(imgData);
+      if (!faceCheck.valid) {
+        cameraBox.classList.remove('scanning');
+        scanBtn.disabled = false;
+        camStatus.textContent = faceCheck.reason;
+        showToast(faceCheck.reason);
+        buzz([60, 50, 60]);
+        if (fromLiveCam) startCamera();
+        return;
+      }
 
       isStaticPreview = true; currentImageBase64 = imgData;
       previewImg.src = imgData; previewImg.style.display = 'block';
       video.style.display = 'none'; resumeCamBtn.style.display = 'flex';
 
-      const scanBtn = document.getElementById('scanBtn');
-      scanBtn.disabled = true; cameraBox.classList.add('scanning');
-      playTone(432, 1.0); buzz(45);
+      // Kiểm tra xem có phải cùng 1 người vừa quét trước đó không để giữ nhất quán
+      const faceCache = JSON.parse(sessionStorage.getItem('tc_face_cache') || '[]');
+      const matchedPerson = faceCache.find(item => hammingDistance(item.dHash, faceCheck.dHash) <= 12);
+
+      // Nếu user đã nhập năm sinh trong Hồ sơ Cá Nhân thì ưu tiên tuổi thật
+      const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}');
+      const profileAge = (prof.year && Number(prof.year) >= 1950 && Number(prof.year) <= 2016)
+        ? (new Date().getFullYear() - Number(prof.year))
+        : null;
 
       try {
         const apiKey = localStorage.getItem('gemini_api_key')?.trim();
         let data;
-        if (apiKey) data = await callGeminiSingleScan(imgData, apiKey);
-        else { await new Promise(r => setTimeout(r, 1600)); data = buildFallbackReading(imgData); }
+        if (apiKey) {
+          data = await callGeminiSingleScan(imgData, apiKey);
+          if (data && data.hasFace === false) {
+            cameraBox.classList.remove('scanning');
+            scanBtn.disabled = false;
+            const errText = data.error || '⚠️ Không tìm thấy khuôn mặt rõ nét trong ảnh!';
+            camStatus.textContent = errText;
+            showToast(errText);
+            if (fromLiveCam) startCamera();
+            return;
+          }
+          if (profileAge && data.genderAge) {
+            const gPart = data.genderAge.includes('Nam') ? 'Nam' : 'Nữ';
+            data.genderAge = `${gPart} • ${profileAge} tuổi`;
+          }
+        } else {
+          await new Promise(r => setTimeout(r, 1300));
+          data = buildFallbackReading(faceCheck, matchedPerson, profileAge);
+        }
+
+        // Lưu cache khuôn mặt phiên hiện tại
+        if (!matchedPerson) {
+          faceCache.unshift({ dHash: faceCheck.dHash, reading: data });
+          if (faceCache.length > 10) faceCache.pop();
+          sessionStorage.setItem('tc_face_cache', JSON.stringify(faceCache));
+        }
+
         currentReading = { ...data, image: imgData, timestamp: Date.now() };
         renderSingleResult(currentReading, Boolean(apiKey));
         autoSaveToArchive(currentReading);
         playTone(648, 0.9);
       } catch (err) {
-        const fallback = { ...buildFallbackReading(imgData), image: imgData, timestamp: Date.now() };
+        const fallback = { ...buildFallbackReading(faceCheck, matchedPerson, profileAge), image: imgData, timestamp: Date.now() };
         currentReading = fallback; renderSingleResult(fallback, false); autoSaveToArchive(fallback);
       } finally {
         cameraBox.classList.remove('scanning'); scanBtn.disabled = false;
@@ -1126,40 +1396,91 @@
 
     async function callGeminiSingleScan(dataUrl, apiKey) {
       const base64 = dataUrl.split(',')[1];
-      const prompt = `Bạn là bậc thầy nhân tướng học phương Đông. Quan sát khuôn mặt trong ảnh và trả về JSON tiếng Việt (không markdown):
-{"title":"Danh xưng cốt cách 5-7 chữ","genderAge":"Giới tính • Khoảng XX tuổi","element":"Ngũ hành bản mệnh","features":"Phân tích ngũ quan (3 câu)","lifePath":"Đường đời, công danh (3 câu)","loveDestiny":"Cung Phu Thê & duyên số (3 câu)","idealPartner":"Người phù hợp nhất (2 câu)","whenWhere":"Thời điểm & nơi gặp định mệnh (2 câu)","secretOmen":"Chữ cái đầu tên người định mệnh kèm dự báo 30 ngày tới (2 câu)","charmName":"Tên vật phẩm trợ duyên hợp mệnh","advice":"Lời phán cải vận (2 câu)"}`;
+      const prompt = `Bạn là bậc thầy nhân tướng học phương Đông. Quan sát ảnh:
+- Nếu ảnh KHÔNG có khuôn mặt người rõ ràng (ví dụ tường, đồ vật, phong cảnh, tối đen), trả về JSON: {"hasFace":false,"error":"Không phát hiện khuôn mặt rõ nét trong ảnh!"}
+- Nếu CÓ khuôn mặt người, quan sát kỹ cấu trúc xương mặt, làn da, vùng mắt để đoán chính xác giới tính và độ tuổi thật, rồi trả về JSON tiếng Việt (không markdown):
+{"hasFace":true,"title":"Danh xưng cốt cách 5-7 chữ","genderAge":"Nam hoặc Nữ • Khoảng XX tuổi","element":"Ngũ hành bản mệnh","features":"Phân tích ngũ quan (3 câu)","lifePath":"Đường đời, công danh (3 câu)","loveDestiny":"Cung Phu Thê & duyên số (3 câu)","idealPartner":"Người phù hợp nhất (2 câu)","whenWhere":"Thời điểm & nơi gặp định mệnh (2 câu)","secretOmen":"Chữ cái đầu tên người định mệnh kèm dự báo 30 ngày tới (2 câu)","advice":"Lời phán cải vận (2 câu)"}`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.85 } })
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.75 } })
       });
       if (!res.ok) throw new Error('API Error');
       const json = await res.json();
       return JSON.parse(json.candidates[0].content.parts[0].text);
     }
 
-    function buildFallbackReading(seed) {
+    function buildFallbackReading(faceCheck, matchedPerson, profileAge) {
+      if (matchedPerson && matchedPerson.reading) {
+        const cloned = { ...matchedPerson.reading };
+        if (profileAge) {
+          const gPart = cloned.genderAge.includes('Nam') ? 'Nam' : 'Nữ';
+          cloned.genderAge = `${gPart} • ${profileAge} tuổi`;
+        }
+        return cloned;
+      }
+
+      // Chuyển dHash thành chỉ số ổn định cho từng người
       let h = 0;
-      for (let i = 0; i < seed.length; i += 53) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+      for (let i = 0; i < faceCheck.dHash.length; i++) {
+        h = ((h << 5) - h + faceCheck.dHash.charCodeAt(i)) | 0;
+      }
       const idx = Math.abs(h);
+      const finalAge = profileAge || faceCheck.estimatedAge;
+      const finalGender = faceCheck.estimatedGender;
       const initials = ['H', 'M', 'T', 'A', 'N', 'K', 'L', 'D'];
       const initChar = initials[idx % initials.length];
+
+      const titles = [
+        'Cốt Cách Thanh Kỳ • Ngoài Lạnh Trong Ấm',
+        'Thần Thái Tinh Anh • Mệnh Quý Nhân Phù Trợ',
+        'Ngũ Quan Hài Hòa • Đào Hoa Ẩn Tàng',
+        'Khí Chất Điềm Đạm • Hậu Vận Vững Vàng'
+      ];
+      const elements = [
+        'Thủy Mộc Tương Sinh • Khí Chất Điềm Đạm',
+        'Hỏa Thổ Tương Phùng • Nhiệt Thành Chân Thật',
+        'Kim Thủy Hàm Quang • Tư Duy Sắc Bén',
+        'Mộc Hỏa Thông Minh • Nhân Duyên Rộng Mở'
+      ];
+
       return {
-        title: 'Cốt Cách Thanh Kỳ • Ngoài Lạnh Trong Ấm',
-        genderAge: idx % 2 === 0 ? `Nữ • Khoảng ${20 + (idx % 6)} tuổi` : `Nam • Khoảng ${21 + (idx % 6)} tuổi`,
-        element: 'Thủy Mộc Tương Sinh • Khí Chất Điềm Đạm',
+        title: titles[idx % titles.length],
+        genderAge: profileAge ? `${finalGender} • ${finalAge} tuổi` : `${finalGender} • Khoảng ${finalAge} tuổi`,
+        element: elements[idx % elements.length],
         features: 'Thượng đình sáng và cân đối cho thấy tư duy nhạy bén, sống có nguyên tắc. Đôi mắt có thần, ánh nhìn vừa tỉnh táo vừa giàu cảm xúc; sống mũi thẳng kết hợp khóe miệng hơi hướng lên báo hiệu người trọng chữ tín và dễ tạo thiện cảm.',
-        lifePath: 'Tiền vận tự lập sớm, hay tự mình xoay xở những ngã rẽ quan trọng. Giai đoạn 23–27 tuổi dễ gặp một bước ngoặt lớn về công việc hoặc nơi ở; vượt qua được sự cả nghĩ thì hậu vận tài lộc rất vững.',
+        lifePath: 'Tiền vận tự lập sớm, hay tự mình xoay xở những ngã rẽ quan trọng. Giai đoạn chuyển mình sắp tới dễ gặp một bước ngoặt lớn về công việc hoặc định hướng cá nhân; vượt qua được sự cả nghĩ thì hậu vận tài lộc rất vững.',
         loveDestiny: 'Cung Phu Thê có sao Đào Hoa ẩn: không thiếu người để ý nhưng bản thân lại kén chọn vì đề cao sự đồng điệu tâm hồn. Duyên đầu dễ lận đận do yêu hết mình nhưng ngại nói ra tổn thương.',
         idealPartner: 'Hợp nhất với người trưởng thành về suy nghĩ, tính cách điềm tĩnh, nói ít làm nhiều và biết lắng nghe để cân bằng sự nhạy cảm của bạn.',
         whenWhere: 'Thời điểm vượng duyên rơi vào khoảng cuối thu đến đầu xuân tới. Rất dễ gặp gỡ qua môi trường học tập, công việc chung, quán cà phê yên tĩnh hoặc qua bạn thân giới thiệu.',
         secretOmen: `Tên người định mệnh mang năng lượng mạnh với chữ cái "${initChar}" hoặc "${initials[(idx + 3) % initials.length]}". Trong 30 ngày tới, một tin nhắn bất ngờ từ người quen cũ sẽ làm xáo trộn nhịp tim của bạn.`,
-        charmName: 'Vòng Trầm Hương Phối Đá Thạch Anh Hồng',
+        productIdx: idx % DANH_SACH_SAN_PHAM.length,
         advice: 'Nên mở lòng chia sẻ suy nghĩ thay vì giữ trong lòng một mình. Giữ tinh thần thư thái và ngủ đủ giấc để ấn đường luôn sáng, quý nhân và duyên lành sẽ tự tìm tới.'
       };
     }
 
+    function renderProductList() {
+      const container = document.getElementById('productListContainer');
+      if (!DANH_SACH_SAN_PHAM || !DANH_SACH_SAN_PHAM.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = DANH_SACH_SAN_PHAM.map((sp) => `
+        <div class="product-item-card">
+          <div class="product-item-info">
+            <div class="product-item-top">
+              ${sp.tag ? `<span class="product-tag">${sp.tag}</span>` : ''}
+              ${sp.gia ? `<span class="product-price">${sp.gia}</span>` : ''}
+            </div>
+            <div class="product-name">${sp.ten}</div>
+            <div class="product-desc">${sp.moTa}</div>
+          </div>
+          <a href="${sp.link}" target="_blank" rel="noopener" class="product-buy-btn">Thỉnh Ngay →</a>
+        </div>
+      `).join('');
+    }
+
     function renderSingleResult(data, isAI) {
-      document.getElementById('resBadge').textContent = isAI ? '✨ LUẬN GIẢI TRỰC TIẾP BỞI GEMINI AI' : '🔮 LÁ SỐ THIÊN CƠ TỰ ĐỘNG';
+      document.getElementById('resBadge').textContent = isAI ? '✨ LUẬN GIẢI TRỰC TIẾP BỞI GEMINI AI' : '🔮 LÁ SỐ THIÊN CƠ NHÂN TƯỚNG';
       document.getElementById('resTitle').textContent = data.title;
       document.getElementById('resGenderAge').textContent = `👤 ${data.genderAge}`;
       document.getElementById('resElement').textContent = `🌟 ${data.element}`;
@@ -1169,8 +1490,17 @@
       document.getElementById('resPartner').textContent = data.idealPartner;
       document.getElementById('resWhenWhere').textContent = data.whenWhere;
       document.getElementById('resSecret').textContent = data.secretOmen;
-      document.getElementById('charmTitle').textContent = data.charmName || 'Vòng Trầm Hương Phối Đá Thạch Anh Hồng';
       document.getElementById('resAdvice').textContent = data.advice;
+
+      // Gắn sản phẩm hợp mệnh chính + danh sách toàn bộ sản phẩm
+      const pIdx = (typeof data.productIdx === 'number' ? data.productIdx : 0) % DANH_SACH_SAN_PHAM.length;
+      currentFeaturedProduct = DANH_SACH_SAN_PHAM[pIdx] || DANH_SACH_SAN_PHAM[0];
+      if (currentFeaturedProduct) {
+        document.getElementById('charmTag').textContent = `${currentFeaturedProduct.tag || '✨ Hợp mệnh'} ${currentFeaturedProduct.gia ? '• ' + currentFeaturedProduct.gia : ''}`;
+        document.getElementById('charmTitle').textContent = currentFeaturedProduct.ten;
+        document.getElementById('charmDesc').textContent = currentFeaturedProduct.moTa;
+      }
+      renderProductList();
 
       const secretBox = document.getElementById('secretBox');
       if (isVip) secretBox.classList.add('unlocked');
@@ -1230,12 +1560,13 @@
       }
     });
 
-    // ================= NÚT XIN VÍA -> LINK SẢN PHẨM CỦA BẠN =================
+    // ================= NÚT XIN VÍA -> MỞ ĐÚNG LINK SẢN PHẨM HỢP MỆNH =================
     document.getElementById('charmLinkBtn').addEventListener('click', () => {
       playTone(587, 0.9); buzz(40);
-      const charmName = currentReading?.charmName || 'Vòng Trầm Hương Phối Đá Thạch Anh Hồng';
+      const sp = currentFeaturedProduct || DANH_SACH_SAN_PHAM[0];
       const element = currentReading?.element || 'Ngũ Hành Hài Hòa';
-      document.getElementById('charmModalItemName').textContent = `📿 ${charmName}`;
+      document.getElementById('charmModalItemName').textContent = `📿 ${sp.ten} ${sp.gia ? '(' + sp.gia + ')' : ''}`;
+      document.getElementById('charmModalItemDesc').textContent = sp.moTa;
       document.getElementById('charmModalBlessing').textContent =
         `Thiên cơ khai mở cho bản mệnh "${element}"! Bần đạo ban vía bình an, tình duyên thuận hòa, sớm gặp đúng người thương và công danh hanh thông.`;
       document.getElementById('charmModal').classList.add('open');
@@ -1247,7 +1578,8 @@
     });
 
     document.getElementById('openAffiliateBtn').addEventListener('click', () => {
-      window.open(LINK_SAN_PHAM_CUA_BAN, '_blank', 'noopener');
+      const sp = currentFeaturedProduct || DANH_SACH_SAN_PHAM[0];
+      window.open(sp.link, '_blank', 'noopener');
     });
 
     // ================= ĐÔI & NHÓM (CAMERA + 3 LƯỢT THỬ) =================
@@ -1570,7 +1902,7 @@
       switchView('consult');
       document.getElementById('activeLasoBanner').style.display = 'flex';
       document.getElementById('activeLasoBannerText').textContent = `📜 ${currentReading.title}`;
-      appendBotMsg(`Bần đạo đã nắm rõ lá số "${currentReading.title}" của thí chủ. Thí chủ muốn hỏi sâu thêm về duyên số hay vận hạn nào?`);
+      appendBotMsg(`Bần đạo đã nắm rõ lá số "${currentReading.title}" (${currentReading.genderAge}) của thí chủ. Thí chủ muốn hỏi sâu thêm về duyên số hay vận hạn nào?`);
     });
 
     document.getElementById('detachLasoBtn').addEventListener('click', () => document.getElementById('activeLasoBanner').style.display = 'none');
@@ -1596,7 +1928,7 @@
       try {
         let answer = '';
         if (apiKey) {
-          const ctx = currentReading ? `Lá số hiện tại: ${currentReading.title}, ${currentReading.loveDestiny}.` : '';
+          const ctx = currentReading ? `Lá số hiện tại: ${currentReading.title}, ${currentReading.genderAge}, ${currentReading.loveDestiny}.` : '';
           const prompt = `Bạn là Thiên Cơ Đại Sư. Chủ đề: ${selectedTopic}. ${ctx} Trả lời ấm áp trong 100-150 từ cho câu hỏi: "${text}"`;
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1630,7 +1962,7 @@
     function getZodiacAnimal(year) {
       if (!year || year < 1920 || year > 2026) return '';
       const animals = ['Thân (Khỉ)', 'Dậu (Gà)', 'Tuất (Chó)', 'Hợi (Lợn)', 'Tý (Chuột)', 'Sửu (Trâu)', 'Dần (Hổ)', 'Mão (Mèo)', 'Thìn (Rồng)', 'Tỵ (Rắn)', 'Ngọ (Ngựa)', 'Mùi (Dê)'];
-      return `Tuổi ${animals[year % 12]}`;
+      return `Tuổi ${animals[year % 12]} • ${new Date().getFullYear() - year} tuổi`;
     }
 
     function renderProfileUI() {
@@ -1640,7 +1972,7 @@
       document.getElementById('profNameInput').value = prof.name || '';
       document.getElementById('profYearInput').value = prof.year || '';
       const zodiac = getZodiacAnimal(Number(prof.year));
-      document.getElementById('profileZodiacLine').textContent = zodiac ? `🌟 ${prof.year} • ${zodiac}` : 'Nhập năm sinh để xem bản mệnh';
+      document.getElementById('profileZodiacLine').textContent = zodiac ? `🌟 ${prof.year} • ${zodiac}` : 'Nhập năm sinh để xem bản mệnh & khóa tuổi chuẩn';
 
       if (prof.avatar) {
         const avImg = document.getElementById('profileAvatarImg'); avImg.src = prof.avatar; avImg.style.display = 'block';
