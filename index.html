@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi">    
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -782,12 +782,12 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
+<nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button class="nav-item active" data-view="scan"><span class="nav-ico">🔮</span><span data-i18n="navScan">Soi Tướng</span></button>
       <button class="nav-item" data-view="social"><span class="nav-ico">💞</span><span data-i18n="navSocial">Đôi & Nhóm</span></button>
       <button class="nav-item" data-view="fortune"><span class="nav-ico">🎋</span><span data-i18n="navFortune">Gieo Quẻ</span></button>
-      <button class="nav-item" data-view="consult"><span class="nav-ico">💬</span><span data-i18n="navConsult">Vấn Đáp</span></button>
+      <button class="nav-item" data-view="consult"><span class="nav-ico">💬</span><span data-i18n="navConsult">Tư Vấn</span></button>
       <button class="nav-item" data-view="profile"><span class="nav-ico">👤</span><span data-i18n="navProfile">Cá Nhân</span></button>
     </div>
   </nav>
@@ -1928,18 +1928,146 @@
       });
     });
 
-    document.querySelectorAll('#quickPrompts .chip').forEach(c => c.addEventListener('click', () => sendConsult(c.textContent)));
+    // ================= TƯ VẤN AI THÔNG MINH (GEMINI + CLOUD AI + NGỮ CẢNH) =================
+    let chatHistory = [];
+    let isChatBusy = false;
 
-    document.getElementById('btnAskMaster').addEventListener('click', () => {
-      if (!currentReading) return;
-      switchView('consult');
-      document.getElementById('activeLasoBanner').style.display = 'flex';
-      document.getElementById('activeLasoBannerText').textContent = `📜 ${currentReading.title}`;
-      appendBotMsg(`Bần đạo đã nắm rõ lá số "${currentReading.title}" (${currentReading.genderAge}) của thí chủ. Thí chủ muốn hỏi sâu thêm về duyên số hay vận hạn nào?`);
+    document.getElementById('sendChatBtn').addEventListener('click', () => {
+      const v = document.getElementById('chatInput').value.trim();
+      if (v) sendConsult(v);
     });
 
-    document.getElementById('detachLasoBtn').addEventListener('click', () => document.getElementById('activeLasoBanner').style.display = 'none');
-    document.getElementById('sendChatBtn').addEventListener('click', () => { const v = document.getElementById('chatInput').value.trim(); if (v) sendConsult(v); });
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const v = document.getElementById('chatInput').value.trim();
+        if (v) sendConsult(v);
+      }
+    });
+
+    function formatRichBotText(raw) {
+      return raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--gold-light);">$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendBotMsg(txt) {
+      const feed = document.getElementById('chatFeed');
+      const div = document.createElement('div');
+      div.className = 'bubble bot';
+      div.innerHTML = `<span class="tag">☯ THIÊN CƠ ĐẠI SƯ</span>${formatRichBotText(txt)}`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+      return div;
+    }
+
+    function buildAdvisorSystemPrompt() {
+      const prof = JSON.parse(localStorage.getItem('tc_profile') || '{}');
+      const userParts = [];
+      if (prof.name) userParts.push(`Tên thí chủ: ${prof.name}`);
+      if (prof.year) userParts.push(`Năm sinh: ${prof.year}`);
+      if (prof.gender && prof.gender !== 'auto') userParts.push(`Giới tính: ${prof.gender}`);
+
+      const lasoCtx = (typeof currentReading !== 'undefined' && currentReading)
+        ? `Lá số nhân tướng vừa soi: Danh xưng "${currentReading.title}", ${currentReading.genderAge}, Ngũ hành "${currentReading.element}". Ngũ quan: ${currentReading.features}. Tình duyên: ${currentReading.loveDestiny}. Người hợp: ${currentReading.idealPartner}.`
+        : 'Thí chủ chưa quét khuôn mặt trong phiên này.';
+
+      return `Bạn là "Thiên Cơ Đại Sư" — cố vấn tâm lý, nhân tướng học, tử vi và giải mộng phương Đông sâu sắc, tinh tế.
+Chủ đề hiện tại: ${typeof selectedTopic !== 'undefined' ? selectedTopic : 'Tình Duyên'}.
+Hồ sơ người hỏi: ${userParts.length ? userParts.join(', ') : 'Chưa khai báo năm sinh'}.
+${lasoCtx}
+
+Nguyên tắc bắt buộc:
+1. Trả lời TRỰC TIẾP, CỤ THỂ vào đúng câu hỏi của người dùng, tuyệt đối không lặp lại câu mẫu sáo rỗng.
+2. Xưng "bần đạo", gọi "thí chủ", kết hợp góc nhìn huyền học (ngũ hành, nhân tướng) với tâm lý học thực tế để đưa ra lời khuyên rõ ràng.
+3. Độ dài 120 - 200 từ, chia 2-3 đoạn ngắn dễ đọc (in đậm **ý chính**), cuối câu có 1 gợi mở tự nhiên để trò chuyện tiếp.`;
+    }
+
+    async function callGeminiAdvisor(apiKey, systemPrompt, historySlice) {
+      const contents = historySlice.map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }]
+      }));
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.82, maxOutputTokens: 650 }
+        })
+      });
+      if (!res.ok) throw new Error('Gemini API error');
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!reply) throw new Error('Empty reply');
+      return reply;
+    }
+
+    async function callFreeCloudAdvisor(systemPrompt, historySlice) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 14000);
+      try {
+        const res = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            messages: [{ role: 'system', content: systemPrompt }, ...historySlice],
+            model: 'openai',
+            seed: Math.floor(Math.random() * 99999),
+            private: true
+          })
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error('Cloud AI error');
+        const text = (await res.text()).trim();
+        if (!text || text.startsWith('<!DOCTYPE') || text.startsWith('<html')) throw new Error('Invalid HTML');
+        return text;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw err;
+      }
+    }
+
+    async function sendConsult(text) {
+      if (isChatBusy) return;
+      isChatBusy = true;
+      document.getElementById('chatInput').value = '';
+
+      const feed = document.getElementById('chatFeed');
+      const meDiv = document.createElement('div');
+      meDiv.className = 'bubble me';
+      meDiv.textContent = text;
+      feed.appendChild(meDiv);
+      feed.scrollTop = feed.scrollHeight;
+
+      chatHistory.push({ role: 'user', content: text });
+      const recentHistory = chatHistory.slice(-10);
+      const waitBubble = appendBotMsg('Bần đạo đang gieo quẻ & phân tích câu hỏi của thí chủ...');
+
+      const systemPrompt = buildAdvisorSystemPrompt();
+      const apiKey = (localStorage.getItem('gemini_api_key') || '').trim();
+      let answer = '';
+
+      try {
+        if (apiKey) {
+          answer = await callGeminiAdvisor(apiKey, systemPrompt, recentHistory);
+        } else {
+          answer = await callFreeCloudAdvisor(systemPrompt, recentHistory);
+        }
+      } catch (e) {
+        answer = `Bần đạo đã nhận được trăn trở *"${text}"* của thí chủ. Hiện kết nối linh khí (mạng/API) đang chập chờn — thí chủ hãy kiểm tra lại mạng hoặc nhập **Gemini API Key** ở nút ⚙️ góc trên để bần đạo luận giải chi tiết nhất nhé!`;
+      }
+
+      waitBubble.remove();
+      appendBotMsg(answer);
+      chatHistory.push({ role: 'assistant', content: answer });
+      isChatBusy = false;
+    }
 
     function appendBotMsg(txt) {
       const feed = document.getElementById('chatFeed');
